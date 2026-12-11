@@ -1,0 +1,128 @@
+{
+  "entity": {
+    "sensor": {
+      "degree_minutes": {
+        "default": "mdi:counter"
+      },
+      "priority": {
+        "default": "mdi:format-list-numbered"
+      },
+      "compressor_assignment": {
+        "default": "mdi:arrow-decision"
+      },
+      "addition_steps": {
+        "default": "mdi:stairs"
+      },
+      "shunt_addition": {
+        "default": "mdi:valve"
+      },
+      "hw_comfort_shunt": {
+        "default": "mdi:valve"
+      },
+      "base_relays": {
+        "default": "mdi:electric-switch"
+      },
+      "alarm": {
+        "default": "mdi:alarm-light-outline"
+      },
+      "fan_speed_step": {
+        "default": "mdi:fan"
+      },
+      "charge_pump_speed": {
+        "default": "mdi:pump"
+      },
+      "defrost": {
+        "default": "mdi:snowflake-melt"
+      },
+      "protection_status": {
+        "default": "mdi:shield-alert-outline"
+      },
+      "outdoor_unit_alarm": {
+        "default": "mdi:alarm-light-outline"
+      },
+      "compressor_starts": {
+        "default": "mdi:counter"
+      },
+      "sg_ready_state": {
+        "default": "mdi:transmission-tower"
+      },
+      "operating_mode": {
+        "default": "mdi:cog"
+      },
+      "heat_curve": {
+        "default": "mdi:chart-bell-curve-cumulative"
+      },
+      "heat_curve_offset": {
+        "default": "mdi:arrow-up-down"
+      },
+      "hot_water_mode": {
+        "default": "mdi:water-boiler"
+      },
+      "temporary_lux": {
+        "default": "mdi:water-boiler-alert"
+      },
+      "dm_start_heating": {
+        "default": "mdi:counter"
+      },
+      "dm_diff_start_addition": {
+        "default": "mdi:counter"
+      },
+      "heat_medium_pump_mode": {
+        "default": "mdi:pump"
+      },
+      "software_version": {
+        "default": "mdi:chip"
+      },
+      "outdoor_unit_version": {
+        "default": "mdi:chip"
+      },
+      "software_release": {
+        "default": "mdi:chip"
+      },
+      "outdoor_unit_type": {
+        "default": "mdi:heat-pump-outline"
+      },
+      "operating_state": {
+        "default": "mdi:heat-pump"
+      },
+      "compressor_starts_per_hour": {
+        "default": "mdi:counter"
+      },
+      "cop": {
+        "default": "mdi:approximately-equal"
+      },
+      "cop_today": {
+        "default": "mdi:approximately-equal"
+      }
+    },
+    "binary_sensor": {
+      "freeze_protection": {
+        "default": "mdi:snowflake-alert"
+      },
+      "silent_mode": {
+        "default": "mdi:volume-off"
+      },
+      "allow_addition": {
+        "default": "mdi:radiator"
+      },
+      "allow_heating": {
+        "default": "mdi:radiator"
+      },
+      "hot_water_production": {
+        "default": "mdi:water-boiler"
+      },
+      "holiday": {
+        "default": "mdi:beach"
+      },
+      "hz_down_mode": {
+        "default": "mdi:speedometer-slow"
+      },
+      "sg_ready_input_a": {
+        "default": "mdi:transmission-tower"
+      },
+      "sg_ready_input_b": {
+        "default": "mdi:transmission-tower"
+      }
+    }
+  }
+}

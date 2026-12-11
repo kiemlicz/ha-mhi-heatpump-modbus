@@ -1,0 +1,509 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pompa ciepła MHI",
+        "description": "Tylko odczyt: integracja nigdy nie zapisuje do pompy ciepła. Wybierz, skąd przychodzą rejestry.",
+        "data": {
+          "name": "Nazwa",
+          "transport": "Transport"
+        },
+        "data_description": {
+          "transport": "MQTT: zewnętrzny poller (np. skrypt RouterOS) publikuje surowe rejestry. Modbus TCP: Home Assistant sam odpytuje bramkę."
+        }
+      },
+      "mqtt": {
+        "title": "MQTT",
+        "data": {
+          "topic": "Temat bazowy",
+          "qos": "QoS"
+        },
+        "data_description": {
+          "topic": "Wiadomości są oczekiwane w <temat bazowy>/<grupa>, np. heatpump/modbus/live."
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus TCP",
+        "description": "Nie odpytuj tej samej magistrali RS-485 z innego urządzenia w tym samym czasie: zapytania kolidują.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "slave": "Adres urządzenia",
+          "address_mode": "Tryb adresowania"
+        },
+        "data_description": {
+          "host": "Adres IP lub nazwa bramki Modbus TCP.",
+          "address_mode": "Czy bramka oczekuje rejestru 40004 jako adresu 40004, czy 3."
+        }
+      }
+    },
+    "progress": {
+      "wait_mqtt": "Czekam do {seconds} s na wiadomość w {topic}…"
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z bramką.",
+      "invalid_response": "Bramka odpowiada, ale nie poprawnymi rejestrami pompy ciepła. Sprawdź adres urządzenia i tryb adresowania.",
+      "no_data": "Nie przyszła żadna wiadomość. Czy poller działa i publikuje w tym temacie?",
+      "bad_payload": "Przyszły wiadomości, ale w nieoczekiwanym formacie (schemat v1). Zobacz README."
+    },
+    "abort": {
+      "already_configured": "Ta pompa ciepła jest już skonfigurowana.",
+      "mqtt_not_configured": "Najpierw skonfiguruj integrację MQTT.",
+      "reconfigure_successful": "Zmieniono konfigurację."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "live_interval": "Interwał wartości bieżących",
+          "rotation_interval": "Interwał rotacji",
+          "power_sensor": "Czujnik mocy elektrycznej pompy ciepła",
+          "energy_sensor": "Czujnik energii elektrycznej pompy ciepła",
+          "short_cycle_starts": "Taktowanie: startów na godzinę",
+          "diagnostic_entities": "Dodatkowe encje diagnostyczne"
+        },
+        "data_description": {
+          "live_interval": "Modbus TCP: czas między cyklami odczytu. MQTT: dane są nieaktualne po 3 interwałach bez wiadomości.",
+          "rotation_interval": "Ustawienia, liczniki i pozostałe rejestry są czytane po kilka na cykl; cały zestaw obiega w tym czasie.",
+          "power_sensor": "Włącza szacunek COP (W lub kW).",
+          "energy_sensor": "Włącza dzienny szacunek COP (kWh).",
+          "diagnostic_entities": "Surowe przekaźniki, SG Ready, akcesorium ciepłej wody komfort."
+        }
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "mqtt": "MQTT",
+        "modbus_tcp": "Modbus TCP"
+      }
+    },
+    "qos": {
+      "options": {
+        "0": "0 (co najwyżej raz)",
+        "1": "1 (co najmniej raz)"
+      }
+    },
+    "address_mode": {
+      "options": {
+        "id": "Numer rejestru (40004)",
+        "id-40001": "Numer minus 40001 (3)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor_running": {
+        "name": "Sprężarka"
+      },
+      "supply_pump": {
+        "name": "Pompa zasilania ogrzewania"
+      },
+      "freeze_protection": {
+        "name": "Ochrona przed zamarzaniem"
+      },
+      "extra_addition": {
+        "name": "Dodatkowa grzałka szeregowa"
+      },
+      "silent_mode": {
+        "name": "Tryb cichy"
+      },
+      "allow_addition": {
+        "name": "Grzałka dozwolona"
+      },
+      "allow_heating": {
+        "name": "Ogrzewanie dozwolone"
+      },
+      "hot_water_production": {
+        "name": "Przygotowanie ciepłej wody"
+      },
+      "holiday": {
+        "name": "Urlop"
+      },
+      "hz_down_mode": {
+        "name": "Ograniczenie częstotliwości"
+      },
+      "hw_comfort_addition": {
+        "name": "Grzałka ciepłej wody komfort"
+      },
+      "sg_ready_input_a": {
+        "name": "Wejście SG Ready A"
+      },
+      "sg_ready_input_b": {
+        "name": "Wejście SG Ready B"
+      },
+      "defrosting": {
+        "name": "Odszranianie"
+      },
+      "alarm_active": {
+        "name": "Alarm"
+      },
+      "outdoor_unit_protection": {
+        "name": "Zabezpieczenie jednostki zewnętrznej"
+      },
+      "data_stale": {
+        "name": "Brak świeżych danych"
+      },
+      "short_cycling": {
+        "name": "Taktowanie sprężarki"
+      }
+    },
+    "sensor": {
+      "outdoor_temperature": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "outdoor_temperature_average": {
+        "name": "Temperatura zewnętrzna (filtrowana)"
+      },
+      "outdoor_temperature_average_1h": {
+        "name": "Temperatura zewnętrzna, średnia 1 h"
+      },
+      "outdoor_temperature_average_24h": {
+        "name": "Temperatura zewnętrzna, średnia 24 h"
+      },
+      "hot_water_top": {
+        "name": "Ciepła woda, góra zasobnika"
+      },
+      "hot_water_charging": {
+        "name": "Ciepła woda, ładowanie"
+      },
+      "external_supply": {
+        "name": "Zasilanie ogrzewania"
+      },
+      "external_return": {
+        "name": "Powrót ogrzewania"
+      },
+      "addition_supply": {
+        "name": "Zasilanie za grzałką"
+      },
+      "calculated_supply": {
+        "name": "Wyliczona temperatura zasilania"
+      },
+      "return_temperature": {
+        "name": "Temperatura powrotu"
+      },
+      "room_temperature": {
+        "name": "Temperatura pokojowa"
+      },
+      "room_temperature_average": {
+        "name": "Temperatura pokojowa, średnia"
+      },
+      "boiler_temperature": {
+        "name": "Temperatura kotła"
+      },
+      "hw_comfort_supply": {
+        "name": "Ciepła woda komfort, zasilanie"
+      },
+      "hw_comfort_return": {
+        "name": "Ciepła woda komfort, powrót"
+      },
+      "hw_comfort_tank": {
+        "name": "Ciepła woda komfort, zasobnik"
+      },
+      "flow": {
+        "name": "Przepływ"
+      },
+      "degree_minutes": {
+        "name": "Stopniominuty"
+      },
+      "priority": {
+        "name": "Priorytet",
+        "state": {
+          "off": "Wyłączony",
+          "hot_water": "Ciepła woda",
+          "heating": "Ogrzewanie",
+          "pool": "Basen",
+          "transfer": "Transfer",
+          "cooling": "Chłodzenie"
+        }
+      },
+      "compressor_assignment": {
+        "name": "Przydział jednostki zewnętrznej",
+        "state": {
+          "off": "Wyłączony",
+          "heating": "Ogrzewanie",
+          "hot_water": "Ciepła woda",
+          "pool": "Basen",
+          "pool_2": "Basen 2",
+          "external": "Zewnętrzny"
+        }
+      },
+      "addition_power": {
+        "name": "Moc grzałki"
+      },
+      "addition_steps": {
+        "name": "Stopnie grzałki"
+      },
+      "shunt_addition": {
+        "name": "Dodatkowe źródło z zaworem mieszającym",
+        "state": {
+          "off": "Wyłączony",
+          "running": "Pracuje",
+          "passive": "Pasywny"
+        }
+      },
+      "hw_comfort_shunt": {
+        "name": "Zawór mieszający ciepłej wody komfort",
+        "state": {
+          "off": "Wyłączony",
+          "open": "Otwarty",
+          "closed": "Zamknięty"
+        }
+      },
+      "base_relays": {
+        "name": "Przekaźniki płyty bazowej"
+      },
+      "alarm": {
+        "name": "Numer alarmu"
+      },
+      "compressor_frequency": {
+        "name": "Częstotliwość sprężarki"
+      },
+      "compressor_frequency_desired": {
+        "name": "Docelowa częstotliwość sprężarki"
+      },
+      "compressor_frequency_calculated": {
+        "name": "Wyliczona częstotliwość sprężarki"
+      },
+      "high_pressure": {
+        "name": "Wysokie ciśnienie"
+      },
+      "low_pressure": {
+        "name": "Niskie ciśnienie"
+      },
+      "condenser_return": {
+        "name": "Powrót do skraplacza"
+      },
+      "condenser_out": {
+        "name": "Wyjście ze skraplacza"
+      },
+      "hot_gas": {
+        "name": "Gorący gaz"
+      },
+      "liquid_line": {
+        "name": "Linia cieczowa"
+      },
+      "suction": {
+        "name": "Ssanie"
+      },
+      "outdoor_unit_temperature": {
+        "name": "Temperatura powietrza przy jednostce zewnętrznej"
+      },
+      "evaporator": {
+        "name": "Parownik"
+      },
+      "evaporator_2": {
+        "name": "Parownik 2"
+      },
+      "inverter_temperature": {
+        "name": "Temperatura inwertera"
+      },
+      "fan_speed_step": {
+        "name": "Bieg wentylatora"
+      },
+      "outdoor_unit_current": {
+        "name": "Prąd jednostki zewnętrznej"
+      },
+      "charge_pump_speed": {
+        "name": "Prędkość pompy ładującej"
+      },
+      "defrost": {
+        "name": "Odszranianie",
+        "state": {
+          "no": "Nie",
+          "active": "Aktywne",
+          "passive": "Pasywne"
+        }
+      },
+      "protection_status": {
+        "name": "Kod zabezpieczenia jednostki zewnętrznej"
+      },
+      "compressor_time_to_start": {
+        "name": "Czas do startu sprężarki"
+      },
+      "outdoor_unit_alarm": {
+        "name": "Numer alarmu jednostki zewnętrznej"
+      },
+      "compressor_starts": {
+        "name": "Starty sprężarki"
+      },
+      "compressor_operating_time": {
+        "name": "Czas pracy sprężarki"
+      },
+      "compressor_operating_time_hot_water": {
+        "name": "Czas pracy sprężarki, ciepła woda"
+      },
+      "addition_operating_time": {
+        "name": "Czas pracy grzałki"
+      },
+      "addition_operating_time_hot_water": {
+        "name": "Czas pracy grzałki, ciepła woda"
+      },
+      "external_hw_addition_operating_time": {
+        "name": "Czas pracy zewnętrznej grzałki c.w.u."
+      },
+      "current_l1": {
+        "name": "Prąd L1"
+      },
+      "current_l2": {
+        "name": "Prąd L2"
+      },
+      "current_l3": {
+        "name": "Prąd L3"
+      },
+      "external_energy_meter_1": {
+        "name": "Zewnętrzny licznik energii 1"
+      },
+      "external_energy_meter_2": {
+        "name": "Zewnętrzny licznik energii 2"
+      },
+      "sg_ready_state": {
+        "name": "Stan SG Ready"
+      },
+      "operating_mode": {
+        "name": "Tryb pracy",
+        "state": {
+          "auto": "Automatyczny",
+          "manual": "Ręczny",
+          "addition_only": "Tylko grzałka"
+        }
+      },
+      "heat_curve": {
+        "name": "Krzywa grzewcza"
+      },
+      "heat_curve_offset": {
+        "name": "Przesunięcie krzywej grzewczej"
+      },
+      "min_supply": {
+        "name": "Minimalna temperatura zasilania"
+      },
+      "max_supply": {
+        "name": "Maksymalna temperatura zasilania"
+      },
+      "hot_water_mode": {
+        "name": "Tryb ciepłej wody",
+        "state": {
+          "economy": "Ekonomiczny",
+          "normal": "Normalny",
+          "luxury": "Luksus",
+          "smart": "Smart"
+        }
+      },
+      "hw_start_luxury": {
+        "name": "Start ciepłej wody, luksus"
+      },
+      "hw_start_normal": {
+        "name": "Start ciepłej wody, normalny"
+      },
+      "hw_start_economy": {
+        "name": "Start ciepłej wody, ekonomiczny"
+      },
+      "hw_stop_periodic": {
+        "name": "Stop ciepłej wody, okresowy"
+      },
+      "hw_stop_luxury": {
+        "name": "Stop ciepłej wody, luksus"
+      },
+      "hw_stop_normal": {
+        "name": "Stop ciepłej wody, normalny"
+      },
+      "hw_stop_economy": {
+        "name": "Stop ciepłej wody, ekonomiczny"
+      },
+      "temporary_lux": {
+        "name": "Tymczasowy luksus",
+        "state": {
+          "off": "Wyłączony",
+          "hours_3": "3 h",
+          "hours_6": "6 h",
+          "hours_12": "12 h",
+          "one_time": "Jednorazowo"
+        }
+      },
+      "stop_temperature_heating": {
+        "name": "Temperatura wyłączenia ogrzewania"
+      },
+      "stop_temperature_addition": {
+        "name": "Temperatura wyłączenia grzałki"
+      },
+      "dm_start_heating": {
+        "name": "Stopniominuty startu ogrzewania"
+      },
+      "dm_diff_start_addition": {
+        "name": "Stopniominuty startu grzałki"
+      },
+      "heat_medium_pump_mode": {
+        "name": "Tryb pompy czynnika grzewczego",
+        "state": {
+          "intermittent": "Przerywany",
+          "continuous": "Ciągły",
+          "economy": "Ekonomiczny",
+          "auto": "Automatyczny"
+        }
+      },
+      "outdoor_filter_time": {
+        "name": "Czas filtrowania temperatury zewnętrznej"
+      },
+      "dimensioning_outdoor_temperature": {
+        "name": "Projektowa temperatura zewnętrzna"
+      },
+      "delta_t_at_dot": {
+        "name": "ΔT przy temperaturze projektowej"
+      },
+      "fuse": {
+        "name": "Bezpiecznik"
+      },
+      "alarm_condenser_in": {
+        "name": "Próg alarmu wejścia skraplacza"
+      },
+      "alarm_condenser_out": {
+        "name": "Próg alarmu wyjścia skraplacza"
+      },
+      "software_version": {
+        "name": "Wersja oprogramowania"
+      },
+      "outdoor_unit_version": {
+        "name": "Wersja jednostki zewnętrznej"
+      },
+      "software_release": {
+        "name": "Wydanie oprogramowania"
+      },
+      "outdoor_unit_type": {
+        "name": "Typ jednostki zewnętrznej"
+      },
+      "operating_state": {
+        "name": "Stan pracy",
+        "state": {
+          "off": "Wyłączona",
+          "heating": "Ogrzewanie",
+          "hot_water": "Ciepła woda",
+          "defrost": "Odszranianie",
+          "standby": "Czuwanie"
+        }
+      },
+      "heat_output": {
+        "name": "Moc grzewcza"
+      },
+      "temperature_lift": {
+        "name": "Podniesienie temperatury"
+      },
+      "condenser_delta_t": {
+        "name": "ΔT skraplacza"
+      },
+      "compressor_starts_per_hour": {
+        "name": "Starty sprężarki na godzinę"
+      },
+      "heat_energy": {
+        "name": "Energia cieplna"
+      },
+      "cop": {
+        "name": "COP (szacunek)"
+      },
+      "cop_today": {
+        "name": "COP dzisiaj (szacunek)"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "mhi-heatpump-card",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lovelace card for the MHI Heat Pump (RC-HY40 Modbus) Home Assistant integration",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

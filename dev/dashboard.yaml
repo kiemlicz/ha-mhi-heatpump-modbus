@@ -1,0 +1,18 @@
+views:
+  - title: Heat pump
+    type: sections
+    sections:
+      - cards:
+          - type: custom:mhi-heatpump-card
+            title: MQTT
+      - cards:
+          - type: entities
+            title: Problems
+            entities:
+              - binary_sensor.heat_pump_alarm
+              - binary_sensor.heat_pump_outdoor_unit_protection
+              - binary_sensor.heat_pump_data_stale
+              - binary_sensor.heat_pump_compressor_short_cycling
+              - sensor.heat_pump_operating_state
+              - sensor.heat_pump_heat_output
+              - sensor.heat_pump_heat_energy

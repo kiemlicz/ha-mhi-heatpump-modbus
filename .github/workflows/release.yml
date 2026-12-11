@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  # fallback when a mirrored tag push creates no event
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release, e.g. v0.0.1
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Versions match the tag
+        run: |
+          version="${TAG#v}"
+          manifest=$(jq -r .version custom_components/mhi_heatpump/manifest.json)
+          card=$(jq -r .version card/package.json)
+          echo "tag=$TAG manifest=$manifest card=$card"
+          test "$version" = "$manifest" && test "$version" = "$card"
+          grep -q "const VERSION = \"$version\"" card/src/mhi-heatpump-card.ts
+      - name: Zip the integration
+        run: cd custom_components/mhi_heatpump && zip -r "$GITHUB_WORKSPACE/mhi_heatpump.zip" . -x "__pycache__/*"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          files: mhi_heatpump.zip
+          generate_release_notes: true

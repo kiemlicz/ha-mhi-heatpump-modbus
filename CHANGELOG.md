@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+Initial release. Read-only.
+
+- Register map of the RC-HY40 with MODBUS40M (E-TC-T21004, database 8310) and a decoder: S8/S16/U32/S32, factors, 32-bit word order from register 48852,
+  "not fitted" values, enums.
+- Two transports behind one interface: MQTT (payload schema v1, from an external poller) and Modbus TCP (polling a gateway).
+- Read schedule for a bus that answers one register per request at ~2 s: 15 live registers every cycle plus a rotation over the rest.
+- Reference RouterOS poller script; `tools/probe_blocks.py` to check a gateway's multi-register reads.
+- Config flow with validation for both transports, reconfigure, options (intervals, COP sensors, short-cycle threshold, extra diagnostics),
+  redacted diagnostics; English and Polish.
+- Sensors and binary sensors created only for registers the unit answers; derived operating state, heat output and energy, temperature lift,
+  condenser ΔT, COP estimates; problem sensors for alarms, outdoor unit protection, stale data and short cycling.
+- `mhi-heatpump-card` dashboard card bundled with the integration.

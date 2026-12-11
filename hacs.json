@@ -1,0 +1,7 @@
+{
+  "name": "MHI Heat Pump (RC-HY40 Modbus)",
+  "homeassistant": "2026.12.0",
+  "zip_release": true,
+  "filename": "mhi_heatpump.zip",
+  "render_readme": true
+}

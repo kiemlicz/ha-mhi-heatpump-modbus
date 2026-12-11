@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --group dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # pinned: the harness for the oldest supported HA; latest: newest harness release
+        harness: [pinned, latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --group dev
+      - if: matrix.harness == 'latest'
+        run: uv pip install --upgrade pytest-homeassistant-custom-component
+      - run: uv run --no-sync python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
+      - name: Tests
+        run: uv run --no-sync pytest --cov=custom_components/mhi_heatpump --cov-report=term-missing
+      - name: API client coverage >= 90 %
+        run: uv run --no-sync pytest tests/api --cov=custom_components/mhi_heatpump/api --cov-fail-under=90 -q
+
+  card:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: card
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: card/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - name: Committed bundle is up to date
+        run: git diff --exit-code -- ../custom_components/mhi_heatpump/www/

@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>mhi-heatpump-card preview</title>
+    <style>
+      body { font-family: Roboto, sans-serif; margin: 0; padding: 24px; display: flex; gap: 24px; flex-wrap: wrap; }
+      .theme { width: 600px; padding: 16px; border-radius: 12px; }
+      .light { background: #fafafa; --primary-text-color: #212121; --secondary-text-color: #727272; --card-background-color: #fff;
+        --secondary-background-color: #f2f2f2; --divider-color: rgba(0,0,0,.12); --primary-color: #03a9f4; color: #212121; }
+      .dark { background: #111; --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --card-background-color: #1c1c1c;
+        --secondary-background-color: #282828; --divider-color: rgba(225,225,225,.12); --primary-color: #03a9f4; color: #e1e1e1; }
+      ha-card { display: block; background: var(--card-background-color); border-radius: 12px; border: 1px solid var(--divider-color); }
+      ha-icon { display: inline-block; width: 16px; }
+    </style>
+  </head>
+  <body>
+    <!-- Mock of the HA frontend: run `python3 -m http.server` in the repo root and open /card/preview/ -->
+    <div class="theme light"><mhi-heatpump-card id="a"></mhi-heatpump-card></div>
+    <div class="theme dark"><mhi-heatpump-card id="b"></mhi-heatpump-card></div>
+    <div class="theme light"><mhi-heatpump-card id="c"></mhi-heatpump-card></div>
+    <script type="module">
+      customElements.define("ha-card", class extends HTMLElement {});
+      customElements.define("ha-icon", class extends HTMLElement {});
+      await import("../../custom_components/mhi_heatpump/www/mhi-heatpump-card.js");
+
+      const LABELS = { heating: "Heating", hot_water: "Hot water", normal: "Normal", defrost: "Defrost", standby: "Standby", off: "Off" };
+      // values from the scan fixture
+      const values = {
+        "sensor.hp_outdoor_temperature": ["outdoor_temperature", "4.5"],
+        "sensor.hp_outdoor_1h": ["outdoor_temperature_average_1h", "4.1"],
+        "sensor.hp_bt28": ["outdoor_unit_temperature", "-0.3"],
+        "sensor.hp_fan": ["fan_speed_step", "4"],
+        "sensor.hp_hz": ["compressor_frequency", "47.0"],
+        "sensor.hp_hz_target": ["compressor_frequency_desired", "46"],
+        "sensor.hp_hp": ["high_pressure", "18.4"],
+        "sensor.hp_lp": ["low_pressure", "5.5"],
+        "sensor.hp_evap": ["evaporator", "-4.6"],
+        "sensor.hp_inverter": ["inverter_temperature", "20.0"],
+        "sensor.hp_current": ["outdoor_unit_current", "5.2"],
+        "sensor.hp_hot_gas": ["hot_gas", "45.3"],
+        "sensor.hp_liquid": ["liquid_line", "30.2"],
+        "sensor.hp_suction": ["suction", "-3.3"],
+        "sensor.hp_lift": ["temperature_lift", "34.7"],
+        "sensor.hp_state": ["operating_state", "heating"],
+        "sensor.hp_priority": ["priority", "heating"],
+        "sensor.hp_dm": ["degree_minutes", "-68.9"],
+        "sensor.hp_bt12": ["condenser_out", "31.4"],
+        "sensor.hp_bt3": ["condenser_return", "26.8"],
+        "sensor.hp_gp12": ["charge_pump_speed", "69"],
+        "sensor.hp_calc": ["calculated_supply", "28.1"],
+        "sensor.hp_add": ["addition_power", "0.0"],
+        "sensor.hp_bt63": ["addition_supply", "25.1"],
+        "sensor.hp_bt25": ["external_supply", "22.7"],
+        "sensor.hp_bt71": ["external_return", "24.7"],
+        "sensor.hp_bt7": ["hot_water_top", "44.2"],
+        "sensor.hp_bt6": ["hot_water_charging", "44.6"],
+        "sensor.hp_hw_mode": ["hot_water_mode", "normal"],
+        "sensor.hp_lux": ["temporary_lux", "off"],
+        "sensor.hp_hw_start": ["hw_start_normal", "40.0"],
+        "sensor.hp_hw_stop": ["hw_stop_normal", "45.0"],
+        "sensor.hp_heat": ["heat_output", "5.0"],
+        "sensor.hp_cop": ["cop", "3.6"],
+        "sensor.hp_starts": ["compressor_starts", "21990"],
+        "sensor.hp_hours": ["compressor_operating_time", "13336"],
+        "binary_sensor.hp_compressor": ["compressor_running", "on"],
+        "binary_sensor.hp_gp10": ["supply_pump", "on"],
+        "binary_sensor.hp_defrost": ["defrosting", "off"],
+        "binary_sensor.hp_alarm": ["alarm_active", "off"],
+        "binary_sensor.hp_protection": ["outdoor_unit_protection", "off"],
+        "binary_sensor.hp_stale": ["data_stale", "off"],
+      };
+      function makeHass(overrides = {}, language = "en") {
+        const states = {}, entities = {};
+        for (const [id, [key, state]] of Object.entries(values)) {
+          const domain = id.split(".")[0];
+          entities[id] = { entity_id: id, device_id: "dev", platform: "mhi_heatpump", translation_key: key };
+          states[id] = { entity_id: id, state: overrides[id] ?? state, attributes: {} };
+        }
+        return { states, entities, devices: { dev: { id: "dev", name: "Heat pump" } }, language,
+          formatEntityState: (s, st) => LABELS[st ?? s.state] ?? (st ?? s.state) };
+      }
+      const cards = [
+        ["a", {}, {}, "en"],
+        ["b", {}, {}, "en"],
+        ["c", { "sensor.hp_state": "hot_water", "sensor.hp_priority": "hot_water", "binary_sensor.hp_defrost": "on",
+          "sensor.hp_add": "3.0", "binary_sensor.hp_alarm": "on", "sensor.hp_lux": "hours_3" }, { compact: true }, "pl"],
+      ];
+      for (const [id, overrides, config, language] of cards) {
+        const card = document.getElementById(id);
+        card.setConfig({ type: "custom:mhi-heatpump-card", ...config });
+        card.hass = makeHass(overrides, language);
+      }
+    </script>
+  </body>
+</html>

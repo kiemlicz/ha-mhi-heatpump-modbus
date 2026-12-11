@@ -1,0 +1,26 @@
+# Dev instance only.
+default_config:
+
+logger:
+  default: info
+  logs:
+    custom_components.mhi_heatpump: debug
+
+template:
+  - sensor:
+      # stands in for the heat pump's electricity meter, for the COP options
+      - name: Heat pump electric power
+        unique_id: dev_hp_power
+        device_class: power
+        unit_of_measurement: W
+        state_class: measurement
+        state: "{{ 1400 + (now().minute % 10) * 20 }}"
+
+lovelace:
+  dashboards:
+    mhi-dev:
+      mode: yaml
+      filename: dashboard.yaml
+      title: MHI heat pump
+      icon: mdi:heat-pump
+      show_in_sidebar: true

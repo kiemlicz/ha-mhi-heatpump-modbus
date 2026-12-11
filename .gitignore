@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+node_modules/
+card/dist/
+.claude/settings.local.json
+CLAUDE.local.md
+# raw device dumps and vendor documents must never be committed
+raw/
+*.pdf

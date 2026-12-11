@@ -1,0 +1,509 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MHI heat pump",
+        "description": "Read-only: the integration never writes to the heat pump. Choose how register values arrive.",
+        "data": {
+          "name": "Name",
+          "transport": "Transport"
+        },
+        "data_description": {
+          "transport": "MQTT: an external poller (for example the RouterOS script) publishes raw registers. Modbus TCP: Home Assistant polls a gateway itself."
+        }
+      },
+      "mqtt": {
+        "title": "MQTT",
+        "data": {
+          "topic": "Base topic",
+          "qos": "QoS"
+        },
+        "data_description": {
+          "topic": "Messages are expected on <base topic>/<group>, for example heatpump/modbus/live."
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus TCP",
+        "description": "Do not poll the same RS-485 bus from another device at the same time: requests collide.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "slave": "Slave address",
+          "address_mode": "Address mode"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the Modbus TCP gateway.",
+          "address_mode": "Whether the gateway expects register 40004 as address 40004 or as 3."
+        }
+      }
+    },
+    "progress": {
+      "wait_mqtt": "Waiting up to {seconds} s for a message on {topic}…"
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the gateway.",
+      "invalid_response": "The gateway answered, but not with valid heat pump registers. Check the slave address and address mode.",
+      "no_data": "No message arrived on the topic. Is the poller running and publishing there?",
+      "bad_payload": "Messages arrived, but not in the expected format (schema v1). See the README."
+    },
+    "abort": {
+      "already_configured": "This heat pump is already configured.",
+      "mqtt_not_configured": "Set up the MQTT integration first.",
+      "reconfigure_successful": "Reconfigured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "live_interval": "Live values interval",
+          "rotation_interval": "Rotation interval",
+          "power_sensor": "Heat pump electric power sensor",
+          "energy_sensor": "Heat pump electric energy sensor",
+          "short_cycle_starts": "Short cycling: starts per hour",
+          "diagnostic_entities": "Extra diagnostic entities"
+        },
+        "data_description": {
+          "live_interval": "Modbus TCP: time between read cycles. MQTT: data counts as stale after 3 intervals without a message.",
+          "rotation_interval": "Settings, counters and other registers are read a few per cycle; the whole set comes round within this time.",
+          "power_sensor": "Enables the COP estimate (W or kW).",
+          "energy_sensor": "Enables the daily COP estimate (kWh).",
+          "diagnostic_entities": "Raw relays, SG Ready, hot water comfort accessory."
+        }
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "mqtt": "MQTT",
+        "modbus_tcp": "Modbus TCP"
+      }
+    },
+    "qos": {
+      "options": {
+        "0": "0 (at most once)",
+        "1": "1 (at least once)"
+      }
+    },
+    "address_mode": {
+      "options": {
+        "id": "Register id (40004)",
+        "id-40001": "Id minus 40001 (3)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor_running": {
+        "name": "Compressor"
+      },
+      "supply_pump": {
+        "name": "Heating supply pump"
+      },
+      "freeze_protection": {
+        "name": "Freeze protection"
+      },
+      "extra_addition": {
+        "name": "Extra additional heat"
+      },
+      "silent_mode": {
+        "name": "Silent mode"
+      },
+      "allow_addition": {
+        "name": "Additional heat allowed"
+      },
+      "allow_heating": {
+        "name": "Heating allowed"
+      },
+      "hot_water_production": {
+        "name": "Hot water production"
+      },
+      "holiday": {
+        "name": "Holiday"
+      },
+      "hz_down_mode": {
+        "name": "Frequency limit"
+      },
+      "hw_comfort_addition": {
+        "name": "Hot water comfort addition"
+      },
+      "sg_ready_input_a": {
+        "name": "SG Ready input A"
+      },
+      "sg_ready_input_b": {
+        "name": "SG Ready input B"
+      },
+      "defrosting": {
+        "name": "Defrosting"
+      },
+      "alarm_active": {
+        "name": "Alarm"
+      },
+      "outdoor_unit_protection": {
+        "name": "Outdoor unit protection"
+      },
+      "data_stale": {
+        "name": "Data stale"
+      },
+      "short_cycling": {
+        "name": "Compressor short cycling"
+      }
+    },
+    "sensor": {
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "outdoor_temperature_average": {
+        "name": "Outdoor temperature (filtered)"
+      },
+      "outdoor_temperature_average_1h": {
+        "name": "Outdoor temperature 1 h average"
+      },
+      "outdoor_temperature_average_24h": {
+        "name": "Outdoor temperature 24 h average"
+      },
+      "hot_water_top": {
+        "name": "Hot water top"
+      },
+      "hot_water_charging": {
+        "name": "Hot water charging"
+      },
+      "external_supply": {
+        "name": "Heating supply"
+      },
+      "external_return": {
+        "name": "Heating return"
+      },
+      "addition_supply": {
+        "name": "Supply after additional heat"
+      },
+      "calculated_supply": {
+        "name": "Calculated supply temperature"
+      },
+      "return_temperature": {
+        "name": "Return temperature"
+      },
+      "room_temperature": {
+        "name": "Room temperature"
+      },
+      "room_temperature_average": {
+        "name": "Room temperature average"
+      },
+      "boiler_temperature": {
+        "name": "Boiler temperature"
+      },
+      "hw_comfort_supply": {
+        "name": "Hot water comfort supply"
+      },
+      "hw_comfort_return": {
+        "name": "Hot water comfort return"
+      },
+      "hw_comfort_tank": {
+        "name": "Hot water comfort tank"
+      },
+      "flow": {
+        "name": "Flow"
+      },
+      "degree_minutes": {
+        "name": "Degree minutes"
+      },
+      "priority": {
+        "name": "Priority",
+        "state": {
+          "off": "Off",
+          "hot_water": "Hot water",
+          "heating": "Heating",
+          "pool": "Pool",
+          "transfer": "Transfer",
+          "cooling": "Cooling"
+        }
+      },
+      "compressor_assignment": {
+        "name": "Outdoor unit assignment",
+        "state": {
+          "off": "Off",
+          "heating": "Heating",
+          "hot_water": "Hot water",
+          "pool": "Pool",
+          "pool_2": "Pool 2",
+          "external": "External"
+        }
+      },
+      "addition_power": {
+        "name": "Electric addition power"
+      },
+      "addition_steps": {
+        "name": "Electric addition steps"
+      },
+      "shunt_addition": {
+        "name": "Shunt-controlled addition",
+        "state": {
+          "off": "Off",
+          "running": "Running",
+          "passive": "Passive"
+        }
+      },
+      "hw_comfort_shunt": {
+        "name": "Hot water comfort shunt",
+        "state": {
+          "off": "Off",
+          "open": "Open",
+          "closed": "Closed"
+        }
+      },
+      "base_relays": {
+        "name": "Base card relays"
+      },
+      "alarm": {
+        "name": "Alarm number"
+      },
+      "compressor_frequency": {
+        "name": "Compressor frequency"
+      },
+      "compressor_frequency_desired": {
+        "name": "Compressor frequency target"
+      },
+      "compressor_frequency_calculated": {
+        "name": "Compressor frequency calculated"
+      },
+      "high_pressure": {
+        "name": "High pressure"
+      },
+      "low_pressure": {
+        "name": "Low pressure"
+      },
+      "condenser_return": {
+        "name": "Condenser return"
+      },
+      "condenser_out": {
+        "name": "Condenser out"
+      },
+      "hot_gas": {
+        "name": "Hot gas"
+      },
+      "liquid_line": {
+        "name": "Liquid line"
+      },
+      "suction": {
+        "name": "Suction"
+      },
+      "outdoor_unit_temperature": {
+        "name": "Outdoor unit air temperature"
+      },
+      "evaporator": {
+        "name": "Evaporator"
+      },
+      "evaporator_2": {
+        "name": "Evaporator 2"
+      },
+      "inverter_temperature": {
+        "name": "Inverter temperature"
+      },
+      "fan_speed_step": {
+        "name": "Fan speed step"
+      },
+      "outdoor_unit_current": {
+        "name": "Outdoor unit current"
+      },
+      "charge_pump_speed": {
+        "name": "Charge pump speed"
+      },
+      "defrost": {
+        "name": "Defrost",
+        "state": {
+          "no": "No",
+          "active": "Active",
+          "passive": "Passive"
+        }
+      },
+      "protection_status": {
+        "name": "Outdoor unit protection code"
+      },
+      "compressor_time_to_start": {
+        "name": "Compressor time to start"
+      },
+      "outdoor_unit_alarm": {
+        "name": "Outdoor unit alarm number"
+      },
+      "compressor_starts": {
+        "name": "Compressor starts"
+      },
+      "compressor_operating_time": {
+        "name": "Compressor operating time"
+      },
+      "compressor_operating_time_hot_water": {
+        "name": "Compressor operating time, hot water"
+      },
+      "addition_operating_time": {
+        "name": "Electric addition operating time"
+      },
+      "addition_operating_time_hot_water": {
+        "name": "Electric addition operating time, hot water"
+      },
+      "external_hw_addition_operating_time": {
+        "name": "External hot water addition operating time"
+      },
+      "current_l1": {
+        "name": "Current L1"
+      },
+      "current_l2": {
+        "name": "Current L2"
+      },
+      "current_l3": {
+        "name": "Current L3"
+      },
+      "external_energy_meter_1": {
+        "name": "External energy meter 1"
+      },
+      "external_energy_meter_2": {
+        "name": "External energy meter 2"
+      },
+      "sg_ready_state": {
+        "name": "SG Ready state"
+      },
+      "operating_mode": {
+        "name": "Operating mode",
+        "state": {
+          "auto": "Auto",
+          "manual": "Manual",
+          "addition_only": "Additional heat only"
+        }
+      },
+      "heat_curve": {
+        "name": "Heat curve"
+      },
+      "heat_curve_offset": {
+        "name": "Heat curve offset"
+      },
+      "min_supply": {
+        "name": "Minimum supply temperature"
+      },
+      "max_supply": {
+        "name": "Maximum supply temperature"
+      },
+      "hot_water_mode": {
+        "name": "Hot water mode",
+        "state": {
+          "economy": "Economy",
+          "normal": "Normal",
+          "luxury": "Luxury",
+          "smart": "Smart"
+        }
+      },
+      "hw_start_luxury": {
+        "name": "Hot water start, luxury"
+      },
+      "hw_start_normal": {
+        "name": "Hot water start, normal"
+      },
+      "hw_start_economy": {
+        "name": "Hot water start, economy"
+      },
+      "hw_stop_periodic": {
+        "name": "Hot water stop, periodic"
+      },
+      "hw_stop_luxury": {
+        "name": "Hot water stop, luxury"
+      },
+      "hw_stop_normal": {
+        "name": "Hot water stop, normal"
+      },
+      "hw_stop_economy": {
+        "name": "Hot water stop, economy"
+      },
+      "temporary_lux": {
+        "name": "Temporary luxury",
+        "state": {
+          "off": "Off",
+          "hours_3": "3 h",
+          "hours_6": "6 h",
+          "hours_12": "12 h",
+          "one_time": "One time"
+        }
+      },
+      "stop_temperature_heating": {
+        "name": "Heating stop temperature"
+      },
+      "stop_temperature_addition": {
+        "name": "Additional heat stop temperature"
+      },
+      "dm_start_heating": {
+        "name": "Degree minutes to start heating"
+      },
+      "dm_diff_start_addition": {
+        "name": "Degree minutes to start addition"
+      },
+      "heat_medium_pump_mode": {
+        "name": "Heat medium pump mode",
+        "state": {
+          "intermittent": "Intermittent",
+          "continuous": "Continuous",
+          "economy": "Economy",
+          "auto": "Auto"
+        }
+      },
+      "outdoor_filter_time": {
+        "name": "Outdoor temperature filter time"
+      },
+      "dimensioning_outdoor_temperature": {
+        "name": "Dimensioning outdoor temperature"
+      },
+      "delta_t_at_dot": {
+        "name": "ΔT at dimensioning temperature"
+      },
+      "fuse": {
+        "name": "Fuse"
+      },
+      "alarm_condenser_in": {
+        "name": "Condenser in alarm level"
+      },
+      "alarm_condenser_out": {
+        "name": "Condenser out alarm level"
+      },
+      "software_version": {
+        "name": "Software version"
+      },
+      "outdoor_unit_version": {
+        "name": "Outdoor unit version"
+      },
+      "software_release": {
+        "name": "Software release"
+      },
+      "outdoor_unit_type": {
+        "name": "Outdoor unit type"
+      },
+      "operating_state": {
+        "name": "Operating state",
+        "state": {
+          "off": "Off",
+          "heating": "Heating",
+          "hot_water": "Hot water",
+          "defrost": "Defrost",
+          "standby": "Standby"
+        }
+      },
+      "heat_output": {
+        "name": "Heat output"
+      },
+      "temperature_lift": {
+        "name": "Temperature lift"
+      },
+      "condenser_delta_t": {
+        "name": "Condenser ΔT"
+      },
+      "compressor_starts_per_hour": {
+        "name": "Compressor starts per hour"
+      },
+      "heat_energy": {
+        "name": "Heat energy"
+      },
+      "cop": {
+        "name": "COP (estimate)"
+      },
+      "cop_today": {
+        "name": "COP today (estimate)"
+      }
+    }
+  }
+}

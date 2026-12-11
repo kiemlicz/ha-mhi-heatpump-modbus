@@ -1,0 +1,47 @@
+# Local Home Assistant with this integration, Mosquitto, a fake MQTT bridge and a fake Modbus TCP gateway.
+# Start with: python3 dev/e2e.py up   (see dev/README.md)
+name: mhi-heatpump-dev
+
+x-image: &image ghcr.io/home-assistant/home-assistant:${HA_VERSION:-stable}
+x-fake: &fake
+  image: *image
+  working_dir: /repo
+  environment:
+    PYTHONDONTWRITEBYTECODE: "1"
+  volumes:
+    - ../tests:/repo/tests:ro
+    - ../custom_components:/repo/custom_components:ro
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
+    ports:
+      - "127.0.0.1:${MQTT_PORT:-11883}:1883"
+
+  publisher:
+    <<: *fake
+    depends_on: [mosquitto]
+    entrypoint: ["python3", "-m", "tests.fake_publisher", "--broker", "mosquitto", "--interval", "${PUBLISH_INTERVAL:-15}"]
+
+  modbus:
+    <<: *fake
+    entrypoint: ["python3", "-m", "tests.fake_modbus40", "--port", "5020", "--drift"]
+    ports:
+      - "127.0.0.1:${MODBUS_PORT:-15020}:5020"
+
+  homeassistant:
+    image: *image
+    depends_on: [mosquitto, modbus]
+    environment:
+      TZ: ${TZ:-Europe/Warsaw}
+    volumes:
+      - config:/config
+      - ./configuration.yaml:/config/configuration.yaml:ro
+      - ./dashboard.yaml:/config/dashboard.yaml:ro
+      - ../custom_components/mhi_heatpump:/config/custom_components/mhi_heatpump:ro
+    ports:
+      - "127.0.0.1:${HA_PORT:-8123}:8123"
+
+volumes:
+  config:

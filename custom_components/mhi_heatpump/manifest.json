@@ -1,0 +1,26 @@
+{
+  "domain": "mhi_heatpump",
+  "name": "MHI Heat Pump (RC-HY40 Modbus)",
+  "after_dependencies": [
+    "frontend",
+    "mqtt"
+  ],
+  "codeowners": [
+    "@kiemlicz"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/kiemlicz/ha-mhi-heatpump-modbus",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/kiemlicz/ha-mhi-heatpump-modbus/issues",
+  "loggers": [
+    "pymodbus"
+  ],
+  "requirements": [
+    "pymodbus==3.13.1"
+  ],
+  "version": "0.1.0"
+}
