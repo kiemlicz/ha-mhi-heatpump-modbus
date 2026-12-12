@@ -19,7 +19,7 @@
           "qos": "QoS"
         },
         "data_description": {
-          "topic": "Messages are expected on <base topic>/<group>, for example heatpump/modbus/live."
+          "topic": "The base topic only: the bridge publishes under it, for example heatpump/modbus/live and heatpump/modbus/slow."
         }
       },
       "modbus_tcp": {

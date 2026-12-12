@@ -19,7 +19,7 @@
           "qos": "QoS"
         },
         "data_description": {
-          "topic": "Wiadomości są oczekiwane w <temat bazowy>/<grupa>, np. heatpump/modbus/live."
+          "topic": "Tylko temat bazowy: mostek publikuje pod nim, np. heatpump/modbus/live i heatpump/modbus/slow."
         }
       },
       "modbus_tcp": {

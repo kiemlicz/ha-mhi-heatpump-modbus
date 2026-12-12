@@ -63,3 +63,21 @@ def test_entity_names_translated(platform: str, descriptions: tuple[Any, ...]) -
         if getattr(description, "options", None):
             assert set(description.options) == set(names[key]["state"]), f"{platform}.{key} states"
     assert set(names) == seen, "translated names without an entity"
+
+
+def _strings(node: Any) -> list[str]:
+    if isinstance(node, dict):
+        return [s for value in node.values() for s in _strings(value)]
+    return [node] if isinstance(node, str) else []
+
+
+@pytest.mark.parametrize("name", ["strings.json", "translations/en.json", "translations/pl.json"])
+def test_no_html_in_strings(name: str) -> None:
+    """hassfest rejects anything that looks like a tag."""
+    assert not [s for s in _strings(load(name)) if "<" in s or ">" in s]
+
+
+def test_requirements_not_pinned() -> None:
+    """hassfest rejects == on packages Home Assistant also depends on."""
+    manifest = json.loads((COMPONENT / "manifest.json").read_text())
+    assert all("==" not in requirement for requirement in manifest["requirements"])
