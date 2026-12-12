@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.0.2 (2026-12-12)
 
 Initial release. Read-only.
 
