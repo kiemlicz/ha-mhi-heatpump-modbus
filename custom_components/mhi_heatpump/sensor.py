@@ -33,7 +33,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .api.registers import BY_KEY
-from .const import CONF_ENERGY_SENSOR, CONF_POWER_SENSOR, COP_MIN_POWER_W
+from .const import CONF_ENERGY_SENSOR, CONF_POWER_SENSOR, COP_MIN_POWER_W, ESTIMATE_VOLTAGE
 from .coordinator import HeatPumpData, MhiConfigEntry
 from .entity import MhiEntity, MhiEntityDescription, add_when_present, has, has_any
 
@@ -321,6 +321,14 @@ HEAT_ENERGY = MhiSensorDescription(
     suggested_display_precision=1,
     exists=has_any("calculated_heat_output"),
 )
+ELECTRIC_POWER = MhiSensorDescription(
+    key="electric_power",
+    device_class=SensorDeviceClass.POWER,
+    native_unit_of_measurement=UnitOfPower.WATT,
+    state_class=MEASUREMENT,
+    value=lambda data: data.electric_power,
+    exists=has("outdoor_unit_current"),
+)
 COP = MhiSensorDescription(
     key="cop",
     state_class=MEASUREMENT,
@@ -340,6 +348,7 @@ async def async_setup_entry(
 ) -> None:
     add_when_present(entry, (*REGISTER_SENSORS, *DERIVED_SENSORS), MhiSensor, async_add_entities)
     add_when_present(entry, (HEAT_ENERGY,), HeatEnergySensor, async_add_entities)
+    add_when_present(entry, (ELECTRIC_POWER,), ElectricPowerSensor, async_add_entities)
     if entry.options.get(CONF_POWER_SENSOR):
         add_when_present(entry, (COP,), CopSensor, async_add_entities)
     if entry.options.get(CONF_ENERGY_SENSOR):
@@ -438,6 +447,19 @@ def energy_kwh(hass: HomeAssistant, entity_id: str) -> float | None:
         return None
     value, unit = reading
     return value / 1000 if unit == UnitOfEnergy.WATT_HOUR else value
+
+
+class ElectricPowerSensor(MhiSensor):
+    """Electric power as the unit reports it (estimate); names the user's meter so the card can show both."""
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        attributes: dict[str, Any] = {
+            "source": f"outdoor unit current (register 44866) x {ESTIMATE_VOLTAGE:.0f} V + electric addition (43084)"
+        }
+        if meter := self.entry.options.get(CONF_POWER_SENSOR):
+            attributes["meter_entity"] = meter
+        return attributes
 
 
 class CopSensor(MhiSensor):

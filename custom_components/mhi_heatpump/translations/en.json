@@ -66,7 +66,7 @@
         "data_description": {
           "live_interval": "Modbus TCP: time between read cycles. MQTT: data counts as stale after 3 intervals without a message.",
           "rotation_interval": "Settings, counters and other registers are read a few per cycle; the whole set comes round within this time.",
-          "power_sensor": "Enables the COP estimate (W or kW).",
+          "power_sensor": "Your meter for the heat pump (W or kW): enables the COP estimate and is shown next to the unit's own estimate.",
           "energy_sensor": "Enables the daily COP estimate (kWh).",
           "diagnostic_entities": "Raw relays, SG Ready, hot water comfort accessory."
         }
@@ -485,6 +485,9 @@
       },
       "heat_output": {
         "name": "Heat output"
+      },
+      "electric_power": {
+        "name": "Electric power (estimate)"
       },
       "temperature_lift": {
         "name": "Temperature lift"

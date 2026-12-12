@@ -60,6 +60,7 @@
         "sensor.hp_hw_start": ["hw_start_normal", "40.0"],
         "sensor.hp_hw_stop": ["hw_stop_normal", "45.0"],
         "sensor.hp_heat": ["heat_output", "5.0"],
+        "sensor.hp_power": ["electric_power", "1196"],
         "sensor.hp_cop": ["cop", "3.6"],
         "sensor.hp_starts": ["compressor_starts", "21990"],
         "sensor.hp_hours": ["compressor_operating_time", "13336"],
@@ -70,26 +71,31 @@
         "binary_sensor.hp_protection": ["outdoor_unit_protection", "off"],
         "binary_sensor.hp_stale": ["data_stale", "off"],
       };
-      function makeHass(overrides = {}, language = "en") {
+      function makeHass(overrides = {}, language = "en", meter = undefined) {
         const states = {}, entities = {};
         for (const [id, [key, state]] of Object.entries(values)) {
           const domain = id.split(".")[0];
           entities[id] = { entity_id: id, device_id: "dev", platform: "mhi_heatpump", translation_key: key };
           states[id] = { entity_id: id, state: overrides[id] ?? state, attributes: {} };
         }
+        states["sensor.hp_power"].attributes = { unit_of_measurement: "W" };
+        if (meter) {
+          states["sensor.hp_power"].attributes.meter_entity = "sensor.meter";
+          states["sensor.meter"] = { entity_id: "sensor.meter", state: meter, attributes: { unit_of_measurement: "W" } };
+        }
         return { states, entities, devices: { dev: { id: "dev", name: "Heat pump" } }, language,
           formatEntityState: (s, st) => LABELS[st ?? s.state] ?? (st ?? s.state) };
       }
       const cards = [
-        ["a", {}, {}, "en"],
+        ["a", {}, {}, "en", "1420"],
         ["b", {}, {}, "en"],
         ["c", { "sensor.hp_state": "hot_water", "sensor.hp_priority": "hot_water", "binary_sensor.hp_defrost": "on",
-          "sensor.hp_add": "3.0", "binary_sensor.hp_alarm": "on", "sensor.hp_lux": "hours_3" }, { compact: true }, "pl"],
+          "sensor.hp_add": "3.0", "binary_sensor.hp_alarm": "on", "sensor.hp_lux": "hours_3" }, { compact: true }, "pl", "4310"],
       ];
-      for (const [id, overrides, config, language] of cards) {
+      for (const [id, overrides, config, language, meter] of cards) {
         const card = document.getElementById(id);
         card.setConfig({ type: "custom:mhi-heatpump-card", ...config });
-        card.hass = makeHass(overrides, language);
+        card.hass = makeHass(overrides, language, meter);
       }
     </script>
   </body>

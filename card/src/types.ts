@@ -78,6 +78,9 @@ export const ROLES = {
   hw_stop_normal: ["sensor", "hw_stop_normal"],
   hw_stop_luxury: ["sensor", "hw_stop_luxury"],
   heat_output: ["sensor", "heat_output"],
+  electric_power: ["sensor", "electric_power"],
+  // the user's own meter, named by electric_power's meter_entity attribute (no translation key)
+  power_meter: ["sensor", ""],
   cop: ["sensor", "cop"],
   cop_today: ["sensor", "cop_today"],
   compressor_starts: ["sensor", "compressor_starts"],

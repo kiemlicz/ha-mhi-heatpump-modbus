@@ -25,6 +25,7 @@ from .const import (
     DEFAULT_LIVE_INTERVAL,
     DEFAULT_SHORT_CYCLE,
     DOMAIN,
+    ESTIMATE_VOLTAGE,
     MIN_LIVE_INTERVAL,
     STALE_AFTER_CYCLES,
 )
@@ -91,6 +92,15 @@ class HeatPumpData:
             return 0.0
         value = self.get("calculated_heat_output")
         return None if value is None else float(value)
+
+    @property
+    def electric_power(self) -> float | None:
+        """W, outdoor unit current x assumed voltage plus the electric addition; pumps and controller not included."""
+        current = self.get("outdoor_unit_current")
+        if current is None:
+            return None
+        addition = self.get("addition_power") or 0
+        return round(float(current) * ESTIMATE_VOLTAGE + float(addition) * 1000)
 
     def difference(self, a: str, b: str) -> float | None:
         x, y = self.get(a), self.get(b)

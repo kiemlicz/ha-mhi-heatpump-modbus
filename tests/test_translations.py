@@ -37,7 +37,14 @@ def test_polish_has_same_keys() -> None:
     [
         (
             "sensor",
-            (*sensor.REGISTER_SENSORS, *sensor.DERIVED_SENSORS, sensor.HEAT_ENERGY, sensor.COP, sensor.COP_TODAY),
+            (
+                *sensor.REGISTER_SENSORS,
+                *sensor.DERIVED_SENSORS,
+                sensor.HEAT_ENERGY,
+                sensor.ELECTRIC_POWER,
+                sensor.COP,
+                sensor.COP_TODAY,
+            ),
         ),
         ("binary_sensor", binary_sensor.BINARY_SENSORS),
     ],

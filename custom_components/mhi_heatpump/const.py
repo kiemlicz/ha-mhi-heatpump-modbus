@@ -35,5 +35,7 @@ STALE_AFTER_CYCLES: Final = 3
 MQTT_VALIDATE_CYCLES: Final = 2
 
 COP_MIN_POWER_W: Final = 300.0
+# assumed single-phase supply of the outdoor unit, for the electric power estimate
+ESTIMATE_VOLTAGE: Final = 230.0
 
 CARD_URL: Final = "/mhi_heatpump/mhi-heatpump-card.js"

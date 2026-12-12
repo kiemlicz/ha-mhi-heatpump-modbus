@@ -7,6 +7,7 @@ import {
   flowDuration,
   hwThresholds,
   numberState,
+  powerKw,
   tankLevel,
   waterColor,
 } from "./discovery";
@@ -147,10 +148,23 @@ export class MhiHeatpumpCard extends LitElement {
         ${this._has("heat_output")
           ? this._chip("heat_output", `${this._t("heat")} ${this._fmt("heat_output", 0, " kW")}`, "", "mdi:fire")
           : nothing}
+        ${this._power()}
         ${this._has("cop") ? this._chip("cop", `COP ${this._fmt("cop", 1)}`) : nothing}
         ${this._has("cop_today") ? this._chip("cop_today", `COP ⌀ ${this._fmt("cop_today", 1)}`) : nothing}
       </div>
     `;
+  }
+
+  /** The meter's reading with the unit's estimate beside it, or the estimate alone. */
+  private _power(): TemplateResult | typeof nothing {
+    const meter = powerKw(this.hass, this._entities.power_meter);
+    const estimate = powerKw(this.hass, this._entities.electric_power);
+    if (meter === undefined && estimate === undefined) return nothing;
+    if (meter === undefined) {
+      return this._chip("electric_power", `≈ ${estimate!.toFixed(2)} kW`, "", "mdi:lightning-bolt");
+    }
+    const est = estimate === undefined ? nothing : html`<span class="aside">${this._t("estimate")} ${estimate.toFixed(2)}</span>`;
+    return this._chip("power_meter", html`${meter.toFixed(2)} kW ${est}`, "", "mdi:lightning-bolt");
   }
 
   private _text(role: Role, text: string, x: number, y: number, cls = "value", anchor = "start"): TemplateResult {
@@ -381,7 +395,8 @@ export class MhiHeatpumpCard extends LitElement {
     .chip.problem {
       background: color-mix(in srgb, var(--error-color, #db4437) 25%, transparent);
     }
-    .chip.quiet {
+    .chip.quiet,
+    .chip .aside {
       color: var(--secondary-text-color);
     }
     .diagram {

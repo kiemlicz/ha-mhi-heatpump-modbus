@@ -7,6 +7,7 @@ import {
   flowDuration,
   hwThresholds,
   numberState,
+  powerKw,
   tankLevel,
   waterColor,
 } from "./discovery";
@@ -19,6 +20,7 @@ function hass(): Hass {
     "binary_sensor.hp_alarm": { entity_id: "binary_sensor.hp_alarm", device_id: "d1", platform: "mhi_heatpump", translation_key: "alarm_active" },
     "sensor.hp_alarm": { entity_id: "sensor.hp_alarm", device_id: "d1", platform: "mhi_heatpump", translation_key: "alarm" },
     "sensor.other_outdoor": { entity_id: "sensor.other_outdoor", device_id: "d2", platform: "mhi_heatpump", translation_key: "outdoor_temperature" },
+    "sensor.hp_power": { entity_id: "sensor.hp_power", device_id: "d1", platform: "mhi_heatpump", translation_key: "electric_power" },
     "sensor.foreign": { entity_id: "sensor.foreign", device_id: "d3", platform: "other", translation_key: "outdoor_temperature" },
   };
   return {
@@ -27,6 +29,8 @@ function hass(): Hass {
     states: {
       "sensor.hp_outdoor": { entity_id: "sensor.hp_outdoor", state: "4.5", attributes: {} },
       "sensor.hp_state": { entity_id: "sensor.hp_state", state: "unavailable", attributes: {} },
+      "sensor.hp_power": { entity_id: "sensor.hp_power", state: "1196", attributes: { unit_of_measurement: "W", meter_entity: "sensor.meter" } },
+      "sensor.meter": { entity_id: "sensor.meter", state: "1.42", attributes: { unit_of_measurement: "kW" } },
     },
     language: "en",
   };
@@ -47,6 +51,22 @@ describe("discovery", () => {
 
   it("lets overrides win", () => {
     expect(discover(hass(), "d1", { cop: "sensor.my_cop" }).cop).toBe("sensor.my_cop");
+  });
+
+  it("finds the user's meter through the estimate", () => {
+    const found = discover(hass(), "d1");
+    expect(found.electric_power).toBe("sensor.hp_power");
+    expect(found.power_meter).toBe("sensor.meter");
+    expect(discover(hass(), "d1", { power_meter: "sensor.other" }).power_meter).toBe("sensor.other");
+    expect(discover(hass(), "d2").power_meter).toBeUndefined();
+  });
+
+  it("converts power to kW", () => {
+    const h = hass();
+    expect(powerKw(h, "sensor.hp_power")).toBeCloseTo(1.196);
+    expect(powerKw(h, "sensor.meter")).toBe(1.42);
+    expect(powerKw(h, "sensor.hp_outdoor")).toBeUndefined(); // no power unit
+    expect(powerKw(h, undefined)).toBeUndefined();
   });
 
   it("parses numeric states", () => {

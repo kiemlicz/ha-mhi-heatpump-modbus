@@ -74,6 +74,27 @@ async def test_cop(hass: HomeAssistant, mqtt_mock) -> None:
     assert state(hass, "sensor.heat_pump_cop_estimate") == STATE_UNKNOWN
 
 
+async def test_electric_power_estimate(hass: HomeAssistant, mqtt_mock) -> None:
+    await setup(hass)
+    publish_scan(hass)  # 5.2 A, no electric addition
+    await hass.async_block_till_done()
+    power = hass.states.get("sensor.heat_pump_electric_power_estimate")
+    assert power is not None and power.state == "1196"
+    assert "meter_entity" not in power.attributes
+    publish_scan(hass, {44866: 30, 43084: 300})  # 3.0 A + 3 kW heater
+    await hass.async_block_till_done()
+    assert state(hass, "sensor.heat_pump_electric_power_estimate") == "3690"
+
+
+async def test_electric_power_names_meter(hass: HomeAssistant, mqtt_mock) -> None:
+    hass.states.async_set("sensor.hp_power", "1250", {"unit_of_measurement": "W"})
+    await setup(hass, {CONF_POWER_SENSOR: "sensor.hp_power"})
+    publish_scan(hass)
+    await hass.async_block_till_done()
+    power = hass.states.get("sensor.heat_pump_electric_power_estimate")
+    assert power is not None and power.attributes["meter_entity"] == "sensor.hp_power"
+
+
 async def test_cop_today(hass: HomeAssistant, mqtt_mock, freezer) -> None:
     hass.states.async_set("sensor.hp_energy", "1000.0", {"unit_of_measurement": "kWh"})
     await setup(hass, {CONF_ENERGY_SENSOR: "sensor.hp_energy"})

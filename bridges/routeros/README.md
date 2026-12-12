@@ -6,8 +6,8 @@ It only reads (function 3).
 
 ## What a run does
 
-1. Reads the 15 **live** registers, one request each.
-2. Reads the next 6 registers of the **rotation** (89 registers: settings, counters, details, versions), remembering where it stopped.
+1. Reads the 16 **live** registers, one request each.
+2. Reads the next 6 registers of the **rotation** (88 registers: settings, counters, details, versions), remembering where it stopped.
 3. Publishes `<baseTopic>/live` and `<baseTopic>/slow`.
 
 32-bit registers are read as two words in one request and published under `N` and `N+1`.
@@ -16,12 +16,12 @@ A run that finds the previous one still busy (or one that died less than 2 minut
 
 ## Timing
 
-A run is 21 requests. Measured on an RB924iR with RouterOS 7.25 (dry run, nothing published):
+A run is 22 requests. Measured with 21 on an RB924iR with RouterOS 7.25 (dry run, nothing published):
 
 | Bus | Per request | Run |
 |---|---|---|
-| shared with another poller reading continuously | ~2.9 s | 64 s |
-| alone (expected) | ~2.0 s | ~42 s |
+| shared with another poller reading continuously | ~2.9 s | 64 s (21 requests) |
+| alone (expected) | ~2.0 s | ~44 s |
 
 Schedule it every minute **only when nothing else polls the bus**; with another poller still running, use 2 minutes or lower `perRun`.
 

@@ -35,9 +35,9 @@ Measured on a real unit; these limits shape everything else:
 - **One register per request.** A multi-register read returns data, but only the first value is right: the following words belong to other registers.
   32-bit values are the exception: their two words are read together.
 - **About 2 s per request** on an RS-485 bridge, more when another poller shares the bus.
-- So the integration and the RouterOS script read **15 live registers every cycle** (temperatures, compressor, priority, degree minutes, alarm…)
-  plus **6 more from a rotation** over the other 89 (settings, counters, refrigerant details, versions).
-  A cycle is 21 reads (~42 s); the rotation comes round in 15 cycles (~15 min at the default 60 s).
+- So the integration and the RouterOS script read **16 live registers every cycle** (temperatures, compressor, current, priority, degree minutes, alarm…)
+  plus **6 more from a rotation** over the other 88 (settings, counters, refrigerant details, versions).
+  A cycle is 22 reads (~44 s); the rotation comes round in 15 cycles (~15 min at the default 60 s).
 
 `tools/probe_blocks.py` checks another gateway for the same behaviour (read-only).
 
@@ -71,7 +71,7 @@ The unique id is a hash of the name and the endpoint, so no address or topic app
 |---|---|---|
 | Live values interval | 60 s (min 30 s) | Modbus TCP: time between cycle starts. Both: data counts as stale after 3 intervals without an update. |
 | Rotation interval | 900 s (min 300 s) | Modbus TCP only: the rotation comes round within this time; it sets how many rotation registers each cycle reads. |
-| Heat pump electric power sensor | none | Enables the instant COP estimate. W or kW. |
+| Heat pump electric power sensor | none | Your meter for the heat pump, W or kW. Enables the instant COP estimate; the card shows it next to the unit's own estimate. |
 | Heat pump electric energy sensor | none | Enables the daily COP estimate. kWh or Wh. |
 | Short cycling: starts per hour | 3 | Threshold of the *Compressor short cycling* problem sensor. |
 | Extra diagnostic entities | off | Raw relay bits, SG Ready, the hot water comfort accessory. |
@@ -109,7 +109,7 @@ settings (operating mode, heat curve and offset, min / max supply, hot water mod
 stop temperatures, degree minute thresholds, pump mode); installation data and versions as diagnostics.
 
 **Derived:** operating state (off / heating / hot water / defrost / standby); heat output; heat energy (kWh, integrated);
-temperature lift (BT12 − BT17); condenser ΔT (BT12 − BT3); compressor starts per hour; COP and daily COP estimates (with the options above).
+temperature lift (BT12 − BT17); condenser ΔT (BT12 − BT3); compressor starts per hour; electric power estimate (see below); COP and daily COP estimates (with the options above).
 
 **Binary sensors:** compressor, heating supply pump (GP10), defrosting, freeze protection, extra additional heat, silent mode, holiday,
 heating / additional heat / hot water allowed, frequency limit.
@@ -118,13 +118,20 @@ data stale, compressor short cycling.
 
 Accessories that read 0 when absent (BE1-BE3 current sensors, external energy meters) are created as disabled diagnostics.
 
-### Heat output and COP: estimates
+### Heat output, electric power and COP: estimates
 
 There is no flow meter on most of these installations, so the heat output is the **controller's own estimate** (register 44706)
 in **1 kW steps**, counted only while the compressor runs. Heat energy integrates it.
 The COP is that estimate divided by the electric power from the sensor you pick (shown only while the compressor runs and above 300 W);
 the daily COP divides today's heat energy by today's electric energy.
-Treat both as trends. For a reference, myUplink's energy log (not available over Modbus) shows the controller's own yearly kWh used / produced.
+Treat both as trends.
+
+The unit reports no electric power. *Electric power (estimate)* is the outdoor unit current (44866) × 230 V plus the electric heater's power (43084):
+it assumes a single-phase outdoor unit and a power factor of 1 and leaves out the pumps and the controller,
+so expect it to read lower than a meter, by a varying amount. When you set your meter in the options, the card shows the meter's reading
+with this estimate beside it (*1.42 kW unit 1.20*), so you can see how far apart they are; the COP always uses the meter.
+
+For a reference, myUplink's energy log (not available over Modbus) shows the controller's own yearly kWh used / produced.
 
 ## Dashboard card
 
@@ -132,6 +139,7 @@ The card is bundled and loaded by the integration: add **MHI Heat Pump** from th
 It draws an original schematic, left to right: outdoor unit (fan speed, compressor, pressures), the refrigerant circuit (hot gas, liquid, lift),
 the hydro module (state, priority, degree minutes, condenser temperatures, charge pump, electric heater),
 the diverting valve with the active path, the buffer tank with the floor circuit and its pump, and the hot water tank with its start / stop marks.
+The header shows electric power: your meter with the unit's estimate beside it, or the estimate alone (≈) without a meter.
 Values not present on the unit are hidden. Flows animate while running (unless *reduce motion* is on). Tap any value for its history.
 
 ```yaml
@@ -141,6 +149,7 @@ title: Heat pump        # optional
 compact: false          # fewer details
 entities:               # optional overrides, role: entity_id
   cop: sensor.my_own_cop
+  power_meter: sensor.my_meter   # normally taken from the power sensor option
 ```
 
 The card follows the theme (light / dark) and the user's language (English, Polish).

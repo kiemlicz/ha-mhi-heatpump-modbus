@@ -21,7 +21,19 @@ export function discover(hass: Hass, deviceId: string | undefined, overrides: En
       if (roleDomain === domain && key === entry.translation_key && !found[role]) found[role] = entry.entity_id;
     }
   }
+  const meter = found.electric_power ? hass.states[found.electric_power]?.attributes.meter_entity : undefined;
+  if (typeof meter === "string" && meter) found.power_meter = meter;
   return { ...found, ...overrides };
+}
+
+/** Power in kW from a W or kW sensor. */
+export function powerKw(hass: Hass, entityId: string | undefined): number | undefined {
+  const value = numberState(hass, entityId);
+  if (value === undefined || !entityId) return undefined;
+  const unit = hass.states[entityId]?.attributes.unit_of_measurement;
+  if (unit === "W") return value / 1000;
+  if (unit === "kW") return value;
+  return undefined;
 }
 
 export function numberState(hass: Hass, entityId: string | undefined): number | undefined {

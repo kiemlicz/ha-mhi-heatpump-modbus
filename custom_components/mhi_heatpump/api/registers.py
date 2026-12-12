@@ -140,7 +140,7 @@ REGISTERS: Final[tuple[Register, ...]] = (
     Register(44977, "evaporator_2", S16, 10, group=SLOW),  # BT16-2
     Register(44978, "inverter_temperature", S16, 10, group=SLOW),
     Register(44979, "fan_speed_step", U8, group=SLOW),
-    Register(44866, "outdoor_unit_current", S16, 10, group=SLOW),  # unit not documented, assumed A
+    Register(44866, "outdoor_unit_current", S16, 10),  # unit not documented, assumed A; live for the power estimate
     Register(44396, "charge_pump_speed", U8),  # GP12, %
     Register(44703, "defrost", U8, options=DEFROST),
     Register(44702, "protection_status", U16, group=SLOW),

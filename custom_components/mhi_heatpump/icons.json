@@ -93,6 +93,9 @@
       },
       "cop_today": {
         "default": "mdi:approximately-equal"
+      },
+      "electric_power": {
+        "default": "mdi:lightning-bolt"
       }
     },
     "binary_sensor": {

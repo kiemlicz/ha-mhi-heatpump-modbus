@@ -546,6 +546,8 @@ var me = {
 	hw_stop_normal: ["sensor", "hw_stop_normal"],
 	hw_stop_luxury: ["sensor", "hw_stop_luxury"],
 	heat_output: ["sensor", "heat_output"],
+	electric_power: ["sensor", "electric_power"],
+	power_meter: ["sensor", ""],
 	cop: ["sensor", "cop"],
 	cop_today: ["sensor", "cop_today"],
 	compressor_starts: ["sensor", "compressor_starts"],
@@ -571,38 +573,46 @@ function ge(e, t, n = {}) {
 		let e = n.entity_id.split(".")[0];
 		for (let [t, [i, a]] of Object.entries(me)) i === e && a === n.translation_key && !r[t] && (r[t] = n.entity_id);
 	}
-	return {
+	let i = r.electric_power ? e.states[r.electric_power]?.attributes.meter_entity : void 0;
+	return typeof i == "string" && i && (r.power_meter = i), {
 		...r,
 		...n
 	};
 }
 function _e(e, t) {
+	let n = ve(e, t);
+	if (n === void 0 || !t) return;
+	let r = e.states[t]?.attributes.unit_of_measurement;
+	if (r === "W") return n / 1e3;
+	if (r === "kW") return n;
+}
+function ve(e, t) {
 	let n = t ? e.states[t]?.state : void 0;
 	if (n === void 0 || n === "unavailable" || n === "unknown" || n === "") return;
 	let r = Number(n);
 	return Number.isFinite(r) ? r : void 0;
 }
-function ve(e, t) {
+function ye(e, t) {
 	return !e || e <= 0 || t <= 0 ? 0 : Math.min(4, Math.max(.5, 4 - 3.5 * Math.min(e, t) / t));
 }
-function ye(e, t) {
+function be(e, t) {
 	return t === "off" || t === "defrost" ? "none" : e === "hot_water" ? "hot_water" : e === "heating" ? "buffer" : "none";
 }
-function be(e) {
+function xe(e) {
 	switch (e) {
 		case "economy": return ["hw_start_economy", "hw_stop_economy"];
 		case "luxury": return ["hw_start_luxury", "hw_stop_luxury"];
 		default: return ["hw_start_normal", "hw_stop_normal"];
 	}
 }
-function xe(e, t = 20, n = 60) {
+function Se(e, t = 20, n = 60) {
 	return e === void 0 ? 0 : Math.min(1, Math.max(0, (e - t) / (n - t)));
 }
 function $(e) {
-	return e === void 0 ? "var(--disabled-color, #999)" : `hsl(${Math.round(210 - 210 * xe(e, 15, 50))} 70% 50%)`;
+	return e === void 0 ? "var(--disabled-color, #999)" : `hsl(${Math.round(210 - 210 * Se(e, 15, 50))} 70% 50%)`;
 }
 // src/i18n.ts
-var Se = {
+var Ce = {
 	outdoor_unit: "Outdoor unit",
 	hydro_module: "Hydro module",
 	compressor: "Compressor",
@@ -628,6 +638,7 @@ var Se = {
 	start_stop: "Start / stop",
 	defrost: "Defrost",
 	heat: "Heat",
+	estimate: "unit",
 	starts: "starts",
 	hours: "h",
 	problem_alarm: "Alarm",
@@ -640,7 +651,7 @@ var Se = {
 	title: "Title",
 	compact: "Compact layout",
 	entities: "Entity overrides (role: entity_id)"
-}, Ce = {
+}, we = {
 	outdoor_unit: "Jedn. zewnętrzna",
 	hydro_module: "Moduł hydrauliczny",
 	compressor: "Sprężarka",
@@ -666,6 +677,7 @@ var Se = {
 	start_stop: "Start / stop",
 	defrost: "Odszranianie",
 	heat: "Ciepło",
+	estimate: "pompa",
 	starts: "startów",
 	hours: "h",
 	problem_alarm: "Alarm",
@@ -679,11 +691,11 @@ var Se = {
 	compact: "Układ kompaktowy",
 	entities: "Nadpisania encji (rola: entity_id)"
 };
-function we(e, t) {
-	return (e?.startsWith("pl") ? Ce : Se)[t];
+function Te(e, t) {
+	return (e?.startsWith("pl") ? we : Ce)[t];
 }
 // src/editor.ts
-var Te = [
+var Ee = [
 	{
 		name: "device_id",
 		selector: { device: { filter: { integration: he } } }
@@ -700,7 +712,7 @@ var Te = [
 		name: "entities",
 		selector: { object: {} }
 	}
-], Ee = class extends Z {
+], De = class extends Z {
 	static {
 		this.properties = {
 			hass: { attribute: !1 },
@@ -722,16 +734,16 @@ var Te = [
       <ha-form
         .hass=${this.hass}
         .data=${this._config}
-        .schema=${Te}
-        .computeLabel=${(e) => we(this.hass.language, e.name === "device_id" ? "device" : e.name)}
+        .schema=${Ee}
+        .computeLabel=${(e) => Te(this.hass.language, e.name === "device_id" ? "device" : e.name)}
         @value-changed=${this._changed}
       ></ha-form>
     `;
 	}
 };
-customElements.get("mhi-heatpump-card-editor") || customElements.define("mhi-heatpump-card-editor", Ee);
+customElements.get("mhi-heatpump-card-editor") || customElements.define("mhi-heatpump-card-editor", De);
 // src/mhi-heatpump-card.ts
-var De = "0.1.0", Oe = [
+var Oe = "0.1.0", ke = [
 	[
 		"alarm",
 		"problem_alarm",
@@ -757,7 +769,7 @@ var De = "0.1.0", Oe = [
 		"problem_stale",
 		"mdi:lan-disconnect"
 	]
-], ke = 120, Ae = "M0 -14 Q7 -4 0 0 Q-7 -4 0 -14 M14 0 Q4 7 0 0 Q4 -7 14 0 M0 14 Q-7 4 0 0 Q7 4 0 14 M-14 0 Q-4 -7 0 0 Q-4 7 -14 0", je = "M0 -7 L2 0 L0 7 L-2 0 Z M-7 0 L0 -2 L7 0 L0 2 Z", Me = 20, Ne = 60, Pe = class extends Z {
+], Ae = 120, je = "M0 -14 Q7 -4 0 0 Q-7 -4 0 -14 M14 0 Q4 7 0 0 Q4 -7 14 0 M0 14 Q-7 4 0 0 Q7 4 0 14 M-14 0 Q-4 -7 0 0 Q-4 7 -14 0", Me = "M0 -7 L2 0 L0 7 L-2 0 Z M-7 0 L0 -2 L7 0 L0 2 Z", Ne = 20, Pe = 60, Fe = class extends Z {
 	constructor(...e) {
 		super(...e), this._entities = {};
 	}
@@ -796,7 +808,7 @@ var De = "0.1.0", Oe = [
 		}
 	}
 	_t(e) {
-		return we(this.hass?.language, e);
+		return Te(this.hass?.language, e);
 	}
 	_has(e) {
 		let t = this._entities[e];
@@ -810,7 +822,7 @@ var De = "0.1.0", Oe = [
 		return this._state(e) === "on";
 	}
 	_num(e) {
-		return _e(this.hass, this._entities[e]);
+		return ve(this.hass, this._entities[e]);
 	}
 	_label(e) {
 		let t = this._entities[e], n = t ? this.hass.states[t] : void 0;
@@ -852,10 +864,18 @@ var De = "0.1.0", Oe = [
         ${this._has("outdoor_temperature") ? this._chip("outdoor_temperature", `${this._fmt("outdoor_temperature", 1, " °C")} ${t}`, "", "mdi:thermometer") : H}
         <span class="spacer"></span>
         ${this._has("heat_output") ? this._chip("heat_output", `${this._t("heat")} ${this._fmt("heat_output", 0, " kW")}`, "", "mdi:fire") : H}
+        ${this._power()}
         ${this._has("cop") ? this._chip("cop", `COP ${this._fmt("cop", 1)}`) : H}
         ${this._has("cop_today") ? this._chip("cop_today", `COP ⌀ ${this._fmt("cop_today", 1)}`) : H}
       </div>
     `;
+	}
+	_power() {
+		let e = _e(this.hass, this._entities.power_meter), t = _e(this.hass, this._entities.electric_power);
+		if (e === void 0 && t === void 0) return H;
+		if (e === void 0) return this._chip("electric_power", `≈ ${t.toFixed(2)} kW`, "", "mdi:lightning-bolt");
+		let n = t === void 0 ? H : z`<span class="aside">${this._t("estimate")} ${t.toFixed(2)}</span>`;
+		return this._chip("power_meter", z`${e.toFixed(2)} kW ${n}`, "", "mdi:lightning-bolt");
 	}
 	_text(e, t, n, r, i = "value", a = "start") {
 		return B`<text class=${i} x=${n} y=${r} text-anchor=${a} @click=${() => this._moreInfo(e)}>${t}</text>`;
@@ -871,7 +891,7 @@ var De = "0.1.0", Oe = [
     `;
 	}
 	_diagram(e) {
-		let t = this._on("compressor_running"), n = this._num("compressor_frequency") ?? 0, r = t ? ve(n, ke) : 0, i = ve(this._num("charge_pump_speed") ?? (t ? 50 : 0), 100), a = ye(this._state("priority"), this._state("operating_state")), o = this._num("fan_speed_step") ?? 0, s = this._on("defrosting"), c = (this._num("addition_power") ?? 0) > 0, l = this._on("supply_pump"), u = this._has("external_supply") || this._has("external_return"), d = this._has("hot_water_top") || this._has("hot_water_charging"), f = [
+		let t = this._on("compressor_running"), n = this._num("compressor_frequency") ?? 0, r = t ? ye(n, Ae) : 0, i = ye(this._num("charge_pump_speed") ?? (t ? 50 : 0), 100), a = be(this._state("priority"), this._state("operating_state")), o = this._num("fan_speed_step") ?? 0, s = this._on("defrosting"), c = (this._num("addition_power") ?? 0) > 0, l = this._on("supply_pump"), u = this._has("external_supply") || this._has("external_return"), d = this._has("hot_water_top") || this._has("hot_water_charging"), f = [
 			["compressor_frequency", `${this._t("compressor")} ${this._fmt("compressor_frequency", 0)}${this._has("compressor_frequency_desired") ? ` / ${this._fmt("compressor_frequency_desired", 0)}` : ""} Hz`],
 			["high_pressure", `HP ${this._fmt("high_pressure", 1)} · LP ${this._fmt("low_pressure", 1)} bar`],
 			["evaporator", `${this._t("evaporator")} ${this._deg("evaporator")}`]
@@ -883,10 +903,10 @@ var De = "0.1.0", Oe = [
 			["condenser_return", `${this._t("return")} ${this._deg("condenser_return")}`]
 		];
 		e || p.push(["addition_supply", `${this._t("supply")} ${this._deg("addition_supply")} (${this._t("calc")} ${this._deg("calculated_supply")})`]);
-		let [ee, m] = be(this._state("hot_water_mode")), h = this._num("hot_water_top"), g = this._num("hot_water_charging"), _ = (e) => {
+		let [ee, m] = xe(this._state("hot_water_mode")), h = this._num("hot_water_top"), g = this._num("hot_water_charging"), _ = (e) => {
 			let t = this._num(e);
 			if (t === void 0) return H;
-			let n = 292 - xe(t, Me, Ne) * 120;
+			let n = 292 - Se(t, Ne, Pe) * 120;
 			return B`<line class="tick" x1="434" x2="446" y1=${n} y2=${n} @click=${() => this._moreInfo(e)}></line>
         <text class="small" x="430" y=${n + 3} text-anchor="end">${t.toFixed(0)}</text>`;
 		}, v = this._state("temporary_lux");
@@ -910,7 +930,7 @@ var De = "0.1.0", Oe = [
         <g class="fan" transform="translate(86 98)" @click=${() => this._moreInfo("fan_speed_step")}>
           <circle r="34"></circle>
           <path class="blades ${o > 0 ? "spin" : ""}" style="animation-duration:${Math.max(.3, 3 - o * .3)}s"
-            d=${Ae} transform="scale(1.9)"></path>
+            d=${je} transform="scale(1.9)"></path>
         </g>
         ${this._has("fan_speed_step") ? this._text("fan_speed_step", `⟳ ${this._fmt("fan_speed_step", 0)}`, 150, 132, "small", "end") : H}
         ${this._has("outdoor_unit_temperature") ? this._text("outdoor_unit_temperature", this._fmt("outdoor_unit_temperature", 1, " °C"), 86, 156, "temp", "middle") : H}
@@ -934,7 +954,7 @@ var De = "0.1.0", Oe = [
         ${this._lines(306, 114, p, "middle")}
         <g class="pump" transform="translate(256 204)" @click=${() => this._moreInfo("charge_pump_speed")}>
           <circle r="13"></circle>
-          <path class="blades ${i ? "spin" : ""}" style="animation-duration:${i || 1}s" d=${je} transform="scale(1.4)"></path>
+          <path class="blades ${i ? "spin" : ""}" style="animation-duration:${i || 1}s" d=${Me} transform="scale(1.4)"></path>
         </g>
         ${this._has("charge_pump_speed") ? this._text("charge_pump_speed", this._fmt("charge_pump_speed", 0, " %"), 256, 234, "small", "middle") : H}
         ${this._has("addition_power") ? B`
@@ -957,7 +977,7 @@ var De = "0.1.0", Oe = [
           ${this._has("supply_pump") ? B`
             <g class="pump" transform="translate(526 60)" @click=${() => this._moreInfo("supply_pump")}>
               <circle r="10"></circle>
-              <path class="blades ${l ? "spin" : ""}" d=${je}></path>
+              <path class="blades ${l ? "spin" : ""}" d=${Me}></path>
             </g>` : H}
           ${this._has("external_supply") ? this._text("external_supply", this._deg("external_supply"), 594, 52, "value", "end") : H}
           ${this._has("external_return") ? this._text("external_return", this._deg("external_return"), 594, 140, "value", "end") : H}
@@ -979,7 +999,7 @@ var De = "0.1.0", Oe = [
     `;
 	}
 	_footer() {
-		let e = Oe.filter(([e]) => this._on(e)), t = this._num("compressor_starts"), n = this._num("compressor_operating_time");
+		let e = ke.filter(([e]) => this._on(e)), t = this._num("compressor_starts"), n = this._num("compressor_operating_time");
 		return z`
       <div class="footer">
         ${e.map(([e, t, n]) => this._chip(e, this._t(t), "problem", n))}
@@ -1045,7 +1065,8 @@ var De = "0.1.0", Oe = [
     .chip.problem {
       background: color-mix(in srgb, var(--error-color, #db4437) 25%, transparent);
     }
-    .chip.quiet {
+    .chip.quiet,
+    .chip .aside {
       color: var(--secondary-text-color);
     }
     .diagram {
@@ -1192,7 +1213,7 @@ var De = "0.1.0", Oe = [
 	}
 };
 if (!customElements.get("mhi-heatpump-card")) {
-	customElements.define("mhi-heatpump-card", Pe);
+	customElements.define("mhi-heatpump-card", Fe);
 	let e = window;
 	e.customCards = e.customCards ?? [], e.customCards.push({
 		type: "mhi-heatpump-card",
@@ -1200,6 +1221,6 @@ if (!customElements.get("mhi-heatpump-card")) {
 		description: "System schematic for the MHI Heat Pump (RC-HY40 Modbus) integration",
 		preview: !0,
 		documentationURL: "https://github.com/kiemlicz/ha-mhi-heatpump-modbus"
-	}), console.info(`%c MHI-HEATPUMP-CARD %c ${De} `, "background:#e4572e;color:#fff", "");
+	}), console.info(`%c MHI-HEATPUMP-CARD %c ${Oe} `, "background:#e4572e;color:#fff", "");
 }
-export { Pe as MhiHeatpumpCard };
+export { Fe as MhiHeatpumpCard };
