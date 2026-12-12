@@ -120,8 +120,6 @@ REGISTER_SENSORS: tuple[MhiSensorDescription, ...] = (
     temperature("addition_supply"),
     temperature("calculated_supply"),
     temperature("return_temperature"),
-    temperature("room_temperature"),
-    temperature("room_temperature_average"),
     temperature("boiler_temperature"),
     temperature("hw_comfort_supply", extra=True, entity_category=DIAGNOSTIC),
     temperature("hw_comfort_return", extra=True, entity_category=DIAGNOSTIC),
@@ -301,7 +299,8 @@ DERIVED_SENSORS: tuple[MhiSensorDescription, ...] = (
         exists=has_any("calculated_heat_output"),
         attributes=heat_output_attributes,
     ),
-    delta("temperature_lift", "condenser_out", "suction"),
+    # both live, so read in the same cycle
+    delta("temperature_lift", "condenser_out", "outdoor_temperature"),
     delta("condenser_delta_t", "condenser_out", "condenser_return"),
     MhiSensorDescription(
         key="compressor_starts_per_hour",

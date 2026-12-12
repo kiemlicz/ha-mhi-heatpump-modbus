@@ -105,7 +105,7 @@ def test_scan_fixture(scan: dict[int, int | None]) -> None:
         assert d.value(key) == pytest.approx(value), key
     assert d.option("priority") == "heating"
     assert d.option("hot_water_mode") == "normal"
-    for key in ("return_temperature", "room_temperature", "flow", "outdoor_temperature_average_24h"):
+    for key in ("return_temperature", "flow", "outdoor_temperature_average_24h"):
         assert d.value(key) is None, key
 
 

@@ -36,7 +36,7 @@ Measured on a real unit; these limits shape everything else:
   32-bit values are the exception: their two words are read together.
 - **About 2 s per request** on an RS-485 bridge, more when another poller shares the bus.
 - So the integration and the RouterOS script read **16 live registers every cycle** (temperatures, compressor, current, priority, degree minutes, alarm…)
-  plus **6 more from a rotation** over the other 88 (settings, counters, refrigerant details, versions).
+  plus **6 more from a rotation** over the other 86 (settings, counters, refrigerant details, versions).
   A cycle is 22 reads (~44 s); the rotation comes round in 15 cycles (~15 min at the default 60 s).
 
 `tools/probe_blocks.py` checks another gateway for the same behaviour (read-only).
@@ -109,7 +109,7 @@ settings (operating mode, heat curve and offset, min / max supply, hot water mod
 stop temperatures, degree minute thresholds, pump mode); installation data and versions as diagnostics.
 
 **Derived:** operating state (off / heating / hot water / defrost / standby); heat output; heat energy (kWh, integrated);
-temperature lift (BT12 − BT17); condenser ΔT (BT12 − BT3); compressor starts per hour; electric power estimate (see below); COP and daily COP estimates (with the options above).
+temperature lift (BT12 − BT1, condenser out over outdoor air); condenser ΔT (BT12 − BT3); compressor starts per hour; electric power estimate (see below); COP and daily COP estimates (with the options above).
 
 **Binary sensors:** compressor, heating supply pump (GP10), defrosting, freeze protection, extra additional heat, silent mode, holiday,
 heating / additional heat / hot water allowed, frequency limit.

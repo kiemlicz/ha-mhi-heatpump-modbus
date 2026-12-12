@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Temperature lift is condenser out (BT12) minus outdoor air (BT1). It used suction (BT17), a rotation register
+  up to 15 minutes older than BT12, which gave meaningless values.
+- Room temperature (BT50) and its average are no longer read: the rotation is 86 registers.
+
 ## 0.0.3 (2026-12-12)
 
 - RouterOS script keeps no global variables: on RouterOS 7.25 every scheduler run starts with empty ones,

@@ -1,7 +1,7 @@
 """Read schedule: the live group every cycle, plus the next few registers of a rotation over all the others.
 
 On an RS-485 bridge a read costs ~2 s, so 16 live registers and 6 from the rotation take ~44 s,
-and the whole rotation (88 slow and info registers) comes round in 15 cycles.
+and the whole rotation (86 slow and info registers) comes round in 15 cycles.
 """
 
 from __future__ import annotations

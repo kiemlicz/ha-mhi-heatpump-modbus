@@ -184,12 +184,6 @@
       "return_temperature": {
         "name": "Return temperature"
       },
-      "room_temperature": {
-        "name": "Room temperature"
-      },
-      "room_temperature_average": {
-        "name": "Room temperature average"
-      },
       "boiler_temperature": {
         "name": "Boiler temperature"
       },

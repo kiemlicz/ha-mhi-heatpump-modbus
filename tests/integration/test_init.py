@@ -45,13 +45,13 @@ async def test_entities_from_scan(hass: HomeAssistant, mqtt_loaded: MockConfigEn
     # derived
     assert state(hass, "sensor.heat_pump_operating_state") == "heating"
     assert state(hass, "sensor.heat_pump_heat_output") == "5.0"
-    assert state(hass, "sensor.heat_pump_temperature_lift") == "34.7"
+    assert state(hass, "sensor.heat_pump_temperature_lift") == "26.9"
     assert state(hass, "sensor.heat_pump_condenser_dt") == "4.6"
     assert state(hass, "binary_sensor.heat_pump_alarm") == STATE_OFF
     assert state(hass, "binary_sensor.heat_pump_outdoor_unit_protection") == STATE_OFF
     assert state(hass, "binary_sensor.heat_pump_defrosting") == STATE_OFF
     # not fitted on this unit: no entity at all
-    for missing in ("flow", "return_temperature", "room_temperature", "outdoor_temperature_average_24h"):
+    for missing in ("flow", "return_temperature", "outdoor_temperature_average_24h"):
         assert hass.states.get(f"sensor.heat_pump_{missing}") is None, missing
     # extra diagnostics only with the option
     assert hass.states.get("sensor.heat_pump_base_card_relays") is None

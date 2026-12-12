@@ -184,12 +184,6 @@
       "return_temperature": {
         "name": "Temperatura powrotu"
       },
-      "room_temperature": {
-        "name": "Temperatura pokojowa"
-      },
-      "room_temperature_average": {
-        "name": "Temperatura pokojowa, średnia"
-      },
       "boiler_temperature": {
         "name": "Temperatura kotła"
       },

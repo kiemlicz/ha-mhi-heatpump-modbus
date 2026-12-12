@@ -7,7 +7,7 @@ It only reads (function 3).
 ## What a run does
 
 1. Reads the 16 **live** registers, one request each.
-2. Reads the next 6 registers of the **rotation** (88 registers: settings, counters, details, versions). The position comes from the clock
+2. Reads the next 6 registers of the **rotation** (86 registers: settings, counters, details, versions). The position comes from the clock
    (run of the day × 6), so it needs no state between runs and a missed run doesn't break it.
 3. Publishes `<baseTopic>/live` and `<baseTopic>/slow`.
 
