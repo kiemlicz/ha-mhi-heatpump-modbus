@@ -7,12 +7,14 @@ It only reads (function 3).
 ## What a run does
 
 1. Reads the 16 **live** registers, one request each.
-2. Reads the next 6 registers of the **rotation** (88 registers: settings, counters, details, versions), remembering where it stopped.
+2. Reads the next 6 registers of the **rotation** (88 registers: settings, counters, details, versions). The position comes from the clock
+   (run of the day × 6), so it needs no state between runs and a missed run doesn't break it.
 3. Publishes `<baseTopic>/live` and `<baseTopic>/slow`.
 
 32-bit registers are read as two words in one request and published under `N` and `N+1`.
 A register that fails is published as `null`.
-A run that finds the previous one still busy (or one that died less than 2 minutes ago) skips, so requests never overlap on the bus.
+A run that finds another run of the script still going skips, so requests never overlap on the bus.
+The script keeps no global variables: on RouterOS 7.25 every scheduler run starts with empty ones.
 
 ## Timing
 
@@ -23,12 +25,12 @@ A run is 22 requests. Measured with 21 on an RB924iR with RouterOS 7.25 (dry run
 | shared with another poller reading continuously | ~2.9 s | 64 s (21 requests) |
 | alone (expected) | ~2.0 s | ~44 s |
 
-Schedule it every minute **only when nothing else polls the bus**; with another poller still running, use 2 minutes or lower `perRun`.
+Schedule it every minute **only when nothing else polls the bus**; with another poller still running, use 2 minutes (and `interval 2`) or lower `perRun`.
 
 ## Setup
 
 1. Set up an MQTT broker entry on the router (`/iot mqtt brokers add name=mqtt-broker address=…`), and the MQTT integration in Home Assistant on the same broker.
-2. Edit the settings at the top of the script: `broker`, `baseTopic`, `slave`, `perRun`.
+2. Edit the settings at the top of the script: `broker`, `baseTopic`, `slave`, `perRun`, and `interval` (minutes, the same as the scheduler's).
 3. Upload and install:
 
    ```

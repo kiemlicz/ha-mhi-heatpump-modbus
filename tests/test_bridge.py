@@ -37,6 +37,7 @@ def test_wide_registers() -> None:
 
 def test_defaults_match_integration_schedule() -> None:
     assert int(setting("perRun")) == Schedule(60, 900).per_cycle
+    assert setting("interval") == "1"  # minutes, matches the 60 s live interval
     assert setting("dryRun") == "false"
     assert setting("baseTopic") == '"heatpump/modbus"'
 
@@ -44,3 +45,8 @@ def test_defaults_match_integration_schedule() -> None:
 def test_never_writes() -> None:
     text = SCRIPT.read_text()
     assert set(re.findall(r"function=(\d+)", text)) == {"3"}
+
+
+def test_no_globals() -> None:
+    """Scheduler runs start with empty globals on RouterOS 7.25, so state must not live in them."""
+    assert ":global" not in SCRIPT.read_text()

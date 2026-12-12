@@ -14,6 +14,8 @@
 :local slave 1
 # registers of the rotation read per run (keep a run under its interval)
 :local perRun 6
+# minutes between runs: the scheduler's interval
+:local interval 1
 # true: print the messages instead of publishing them (for testing from a terminal)
 :local dryRun false
 
@@ -25,15 +27,14 @@
 :local wide {44069;44071;44073;43081;43239;40755;40083;40081;40079;40997;40995}
 # ---- end of settings ----
 
-:global mhiHpPos
-:global mhiHpBusySince
-:if ([:typeof $mhiHpPos] != "num") do={ :set mhiHpPos 0 }
-# a run still going (or one that died less than 2 min ago) blocks this one: requests would collide on the bus
-:if ([:typeof $mhiHpBusySince] = "time" && ([:timestamp] - $mhiHpBusySince) < 00:02:00) do={
+# no globals: scheduler runs start with empty ones (RouterOS 7.25)
+# a run still going blocks this one: requests would collide on the bus
+:if ([:len [/system script job find where script="mhi-heatpump-poll"]] > 1) do={
   :log warning "mhi-heatpump-poll: previous run still busy, skipping"
   :error "busy"
 }
-:set mhiHpBusySince [:timestamp]
+# rotation position from the clock: each run reads the next perRun registers
+:local run ([:tonum [:totime [/system clock get time]]] / ($interval * 60))
 
 :local hex4 do={
   :local digits "0123456789abcdef"
@@ -76,12 +77,11 @@
 :set regs ""
 :local n [:len $rotation]
 :for k from=0 to=($perRun - 1) do={
-  :local id [:pick $rotation (($mhiHpPos + $k) % $n)]
+  :local id [:pick $rotation ((($run * $perRun) + $k) % $n)]
   :local part [$readOne id=$id slave=$slave wide=$wide hex4=$hex4]
   :if ([:len $regs] > 0) do={ :set regs ($regs . ",") }
   :set regs ($regs . $part)
 }
-:set mhiHpPos (($mhiHpPos + $perRun) % $n)
 :local slowMsg ("{\"v\":1,\"group\":\"slow\",\"regs\":{" . $regs . "}}")
 
 :if ($dryRun) do={
@@ -91,6 +91,5 @@
   /iot mqtt publish broker=$broker topic=($baseTopic . "/live") message=$liveMsg
   /iot mqtt publish broker=$broker topic=($baseTopic . "/slow") message=$slowMsg
 }
-:set mhiHpBusySince
 :log debug ("mhi-heatpump-poll: run took " . ([:timestamp] - $started))
 :if ($dryRun) do={ :put ("run took " . ([:timestamp] - $started)) }

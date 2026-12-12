@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.3 (2026-12-12)
+
+- RouterOS script keeps no global variables: on RouterOS 7.25 every scheduler run starts with empty ones,
+  so the rotation never advanced and the busy lock did nothing. The rotation position now comes from the clock
+  (new `interval` setting, minutes), and the lock from the running script jobs.
+- Manifest category (`climate.heat_pumps_air_conditioning`); CI actions moved off Node 20.
+
 ## 0.0.2 (2026-12-12)
 
 Initial release. Read-only.

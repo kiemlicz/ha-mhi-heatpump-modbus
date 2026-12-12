@@ -15,7 +15,7 @@ import "./editor";
 import { t, type Key } from "./i18n";
 import type { CardConfig, Entities, Hass, Role } from "./types";
 
-const VERSION = "0.0.2";
+const VERSION = "0.0.3";
 const PROBLEMS: [Role, Key, string][] = [
   ["alarm", "problem_alarm", "mdi:alarm-light-outline"],
   ["protection", "problem_protection", "mdi:shield-alert-outline"],
