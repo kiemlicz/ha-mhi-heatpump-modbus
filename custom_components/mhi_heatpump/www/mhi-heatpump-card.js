@@ -743,7 +743,7 @@ var Ee = [
 };
 customElements.get("mhi-heatpump-card-editor") || customElements.define("mhi-heatpump-card-editor", De);
 // src/mhi-heatpump-card.ts
-var Oe = "0.0.3", ke = [
+var Oe = "0.0.4", ke = [
 	[
 		"alarm",
 		"problem_alarm",

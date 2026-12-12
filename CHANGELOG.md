@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.4 (2026-12-12)
 
 - Temperature lift is condenser out (BT12) minus outdoor air (BT1). It used suction (BT17), a rotation register
   up to 15 minutes older than BT12, which gave meaningless values.
