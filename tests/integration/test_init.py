@@ -189,7 +189,7 @@ async def test_modbus_tcp_unreachable_goes_unavailable_when_stale(
     await hass.async_block_till_done()
     assert state(hass, "sensor.heat_pump_outdoor_temperature") == "4.5"
     # pymodbus does not run under a frozen clock, so age the data instead
-    transport.last_update -= timedelta(seconds=181)
+    transport.cache.last_update -= timedelta(seconds=181)
     await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
     assert state(hass, "sensor.heat_pump_outdoor_temperature") == STATE_UNAVAILABLE

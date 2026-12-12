@@ -15,7 +15,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from .api.modbus_tcp import ADDRESS_ID, DEFAULT_PORT, DEFAULT_SLAVE, ModbusTcpReader, ModbusTcpTransport
 from .api.schedule import Schedule
-from .api.transport import RegisterCache, TransportError
+from .api.transport import Transport, TransportError
 from .const import (
     CARD_URL,
     CONF_ADDRESS_MODE,
@@ -63,7 +63,7 @@ def _file_digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
 
 
-def build_transport(hass: HomeAssistant, entry: MhiConfigEntry) -> RegisterCache:
+def build_transport(hass: HomeAssistant, entry: MhiConfigEntry) -> Transport:
     data, options = entry.data, entry.options
     if data[CONF_TRANSPORT] == TRANSPORT_MODBUS_TCP:
         reader = ModbusTcpReader(

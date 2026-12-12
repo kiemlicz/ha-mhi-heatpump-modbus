@@ -14,9 +14,11 @@ from .api.transport import RegisterCache, TransportError
 _LOGGER = logging.getLogger(__name__)
 
 
-class MqttTransport(RegisterCache):
+class MqttTransport:
+    polling = False
+
     def __init__(self, hass: HomeAssistant, topic: str, qos: int = 0) -> None:
-        super().__init__()
+        self.cache = RegisterCache()
         self.hass = hass
         self.topic = topic.rstrip("/")
         self.qos = qos
@@ -40,6 +42,9 @@ class MqttTransport(RegisterCache):
             self._unsubscribe()
             self._unsubscribe = None
 
+    async def async_poll(self) -> None:
+        """Push transport: messages fill the cache, nothing to read on demand."""
+
     @callback
     def _received(self, msg: mqtt.ReceiveMessage) -> None:
         try:
@@ -51,4 +56,4 @@ class MqttTransport(RegisterCache):
                 _LOGGER.warning("Ignoring message on %s: %s", msg.topic, err)
             return
         self._warned.discard(msg.topic)
-        self.merge(message.regs)
+        self.cache.merge(message.regs)

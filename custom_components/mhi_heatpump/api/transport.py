@@ -13,20 +13,8 @@ class TransportError(Exception):
     """The source cannot be reached (connection, timeout); not an unsupported register."""
 
 
-class Transport(Protocol):
-    last_update: datetime | None
-
-    async def async_start(self) -> None: ...
-
-    async def async_stop(self) -> None: ...
-
-    def registers(self) -> Mapping[int, int | None]: ...
-
-    def add_listener(self, listener: Listener) -> Callable[[], None]: ...
-
-
 class RegisterCache:
-    """Raw words merged from updates; a None word clears the register. Base of both transports."""
+    """Raw words merged from updates; a None word clears the register. Each transport owns one."""
 
     def __init__(self) -> None:
         self._regs: dict[int, int | None] = {}
@@ -54,3 +42,18 @@ class RegisterCache:
         self.last_update = now or datetime.now(UTC)
         for listener in list(self._listeners):
             listener()
+
+
+class Transport(Protocol):
+    """A source of raw words: fills its cache, by push (MQTT) or when polled (Modbus TCP)."""
+
+    cache: RegisterCache
+    polling: bool  # True: the coordinator calls async_poll on its interval
+
+    async def async_start(self) -> None: ...
+
+    async def async_stop(self) -> None: ...
+
+    async def async_poll(self) -> object:
+        """Read one cycle into the cache; push transports do nothing."""
+        ...

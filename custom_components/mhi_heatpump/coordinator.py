@@ -16,9 +16,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api.decoder import Decoder, Value
-from .api.modbus_tcp import ModbusTcpTransport
 from .api.registers import BY_KEY
-from .api.transport import RegisterCache, TransportError
+from .api.transport import Transport, TransportError
 from .const import (
     CONF_LIVE_INTERVAL,
     CONF_SHORT_CYCLE,
@@ -117,9 +116,9 @@ class HeatPumpData:
 class MhiCoordinator(DataUpdateCoordinator[HeatPumpData]):
     """Holds the transport and turns its raw registers into HeatPumpData."""
 
-    def __init__(self, hass: HomeAssistant, entry: MhiConfigEntry, transport: RegisterCache) -> None:
+    def __init__(self, hass: HomeAssistant, entry: MhiConfigEntry, transport: Transport) -> None:
         self.live_interval = max(int(entry.options.get(CONF_LIVE_INTERVAL, DEFAULT_LIVE_INTERVAL)), MIN_LIVE_INTERVAL)
-        self.polling = isinstance(transport, ModbusTcpTransport)
+        self.polling = transport.polling
         super().__init__(
             hass,
             _LOGGER,
@@ -140,12 +139,12 @@ class MhiCoordinator(DataUpdateCoordinator[HeatPumpData]):
         return timedelta(seconds=STALE_AFTER_CYCLES * self.live_interval)
 
     def is_stale(self) -> bool:
-        last = self.transport.last_update
+        last = self.transport.cache.last_update
         return last is None or dt_util.utcnow() - last > self.stale_after
 
     async def async_start(self) -> None:
         await self.transport.async_start()
-        self._unsubs.append(self.transport.add_listener(self._transport_updated))
+        self._unsubs.append(self.transport.cache.add_listener(self._transport_updated))
         self._unsubs.append(
             async_track_time_interval(self.hass, self._check_stale, timedelta(seconds=self.live_interval))
         )
@@ -173,8 +172,7 @@ class MhiCoordinator(DataUpdateCoordinator[HeatPumpData]):
             self.async_set_updated_data(self._build())
 
     async def _async_update_data(self) -> HeatPumpData:
-        """Modbus TCP only: one cycle of the schedule."""
-        assert isinstance(self.transport, ModbusTcpTransport)
+        """Polling transports only: one cycle of the schedule."""
         started = time.monotonic()
         try:
             await self.transport.async_poll()
@@ -188,7 +186,7 @@ class MhiCoordinator(DataUpdateCoordinator[HeatPumpData]):
         return self._build()
 
     def _build(self) -> HeatPumpData:
-        raw = dict(self.transport.registers())
+        raw = dict(self.transport.cache.registers())
         decoder = Decoder(raw)
         values = decoder.values()
         options = {}
@@ -201,7 +199,7 @@ class MhiCoordinator(DataUpdateCoordinator[HeatPumpData]):
         return HeatPumpData(
             values=values,
             options=options,
-            last_update=self.transport.last_update,
+            last_update=self.transport.cache.last_update,
             stale=stale,
             starts_per_hour=self._track_starts(values.get("compressor_starts")),
             raw=raw,

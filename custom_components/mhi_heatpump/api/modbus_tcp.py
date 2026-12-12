@@ -75,11 +75,13 @@ class ModbusTcpReader:
         return await self.read(register.id, register.words)
 
 
-class ModbusTcpTransport(RegisterCache):
+class ModbusTcpTransport:
     """Reads one cycle of the schedule on demand (the coordinator triggers it)."""
 
+    polling = True
+
     def __init__(self, reader: ModbusTcpReader, schedule: Schedule) -> None:
-        super().__init__()
+        self.cache = RegisterCache()
         self._reader = reader
         self.schedule = schedule
         self.unreadable: set[int] = set()
@@ -93,7 +95,7 @@ class ModbusTcpTransport(RegisterCache):
     async def async_poll(self, registers: Iterable[Register] | None = None) -> dict[int, int | None]:
         """Read the registers (default: the next cycle of the schedule) and merge them into the cache.
 
-        A register the unit rejects is kept as None, so its entity goes unavailable, and is still read again
+        A register the unit rejects is removed from the cache, so its entity goes unavailable, and is still read again
         in later rotations; a connection failure raises TransportError after merging what was read before it.
         """
         regs: dict[int, int | None] = {}
@@ -102,7 +104,7 @@ class ModbusTcpTransport(RegisterCache):
                 words = await self._reader.read_register(register)
             except TransportError:
                 if regs:
-                    self.merge(regs)
+                    self.cache.merge(regs)
                 raise
             if words is None:
                 if register.id not in self.unreadable:
@@ -112,5 +114,5 @@ class ModbusTcpTransport(RegisterCache):
             else:
                 self.unreadable.discard(register.id)
                 regs.update(zip(register.addresses, words, strict=True))
-        self.merge(regs)
+        self.cache.merge(regs)
         return regs

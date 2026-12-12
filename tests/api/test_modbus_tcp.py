@@ -28,11 +28,11 @@ async def test_reads_a_cycle(fake: FakeModbus40) -> None:
     await transport.async_start()
     regs = await transport.async_poll()
     await transport.async_stop()
-    decoder = Decoder(transport.registers())
+    decoder = Decoder(transport.cache.registers())
     assert decoder.value("outdoor_temperature") == 4.5
     assert decoder.value("compressor_starts") == 21990
     assert regs[44070] == 0
-    assert transport.last_update is not None
+    assert transport.cache.last_update is not None
     # one request per register, never a write
     assert all(function == 3 for function, _a, _c in fake.requests)
     assert fake.rejected == []
@@ -51,7 +51,7 @@ async def test_unreadable_register_is_none_and_retried(fake: FakeModbus40) -> No
     fake.regs[40013] = 400
     await transport.async_poll([BY_KEY["hot_water_top"]])
     assert transport.unreadable == set()
-    assert transport.registers()[40013] == 400
+    assert transport.cache.registers()[40013] == 400
     await transport.async_stop()
 
 
@@ -66,7 +66,7 @@ async def test_connection_refused(socket_enabled: None) -> None:
     transport = ModbusTcpTransport(ModbusTcpReader("127.0.0.1", 1, timeout=1), Schedule())
     with pytest.raises(TransportError):
         await transport.async_poll()
-    assert transport.last_update is None
+    assert transport.cache.last_update is None
 
 
 async def test_partial_cycle_kept_on_disconnect(fake: FakeModbus40) -> None:
@@ -82,7 +82,7 @@ async def test_partial_cycle_kept_on_disconnect(fake: FakeModbus40) -> None:
     reader.read = failing  # type: ignore[method-assign]
     with pytest.raises(TransportError):
         await transport.async_poll([BY_KEY["outdoor_temperature"], BY_KEY["hot_water_top"]])
-    assert transport.registers()[40004] == 45
+    assert transport.cache.registers()[40004] == 45
     await transport.async_stop()
 
 
